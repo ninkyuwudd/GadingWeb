@@ -1,0 +1,72 @@
+import React from 'react';
+
+import { APP_PREFIX_PATH, AUTH_PREFIX_PATH } from 'configs/AppConfig';
+
+export const publicRoutes = [
+  {
+    key: 'login',
+    path: `${AUTH_PREFIX_PATH}/login`,
+    component: React.lazy(() => import('views/auth-views/login')),
+  },
+  {
+    key: 'request-reset-password',
+    path: `${AUTH_PREFIX_PATH}/request-reset-password`,
+    component: React.lazy(
+      () => import('views/auth-views/request-reset-password')
+    ),
+  },
+];
+
+export const protectedRoutes = [
+  {
+    key: 'dashboard',
+    path: `${APP_PREFIX_PATH}/dashboard`,
+    component: React.lazy(() => import('views/app-views/dashboard')),
+  },
+  {
+    key: 'accessSetting',
+    path: `${APP_PREFIX_PATH}/system/access-setting`,
+    component: React.lazy(
+      () => import('views/app-views/system/access-setting')
+    ),
+  },
+  {
+    key: 'userSetting',
+    path: `${APP_PREFIX_PATH}/system/user-setting`,
+    component: React.lazy(() => import('views/app-views/system/user-setting')),
+  },
+  {
+    key: 'adminCs',
+    path: `${APP_PREFIX_PATH}/admin-cs`,
+    component: React.lazy(() => import('views/app-views/admin-cs')),
+  },
+  {
+    key: 'adminCs-booking-add',
+    path: `${APP_PREFIX_PATH}/admin-cs/booking/add`,
+    component: React.lazy(() => import('views/app-views/admin-cs/booking/add')),
+  },
+  {
+    key: 'adminCs-booking-view',
+    path: `${APP_PREFIX_PATH}/admin-cs/booking/:id`,
+    component: React.lazy(
+      () => import('views/app-views/admin-cs/booking/view')
+    ),
+  },
+  {
+    key: 'adminCs-booking-edit',
+    path: `${APP_PREFIX_PATH}/admin-cs/booking/:id/edit`,
+    component: React.lazy(
+      () => import('views/app-views/admin-cs/booking/edit')
+    ),
+  },
+  {
+    key: 'headTechnician',
+    path: `${APP_PREFIX_PATH}/head-technician`,
+    component: React.lazy(() => import('views/app-views/head-technician')),
+  },
+  {
+    key: 'technician',
+    path: `${APP_PREFIX_PATH}/technician`,
+    component: React.lazy(() => import('views/app-views/technician')),
+  },
+];

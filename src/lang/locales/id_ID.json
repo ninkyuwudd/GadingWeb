@@ -1,0 +1,152 @@
+{
+  "general": {
+    "select": "Pilih"
+  },
+  "pages": {
+    "dashboard": "Dashboard",
+    "system": "Sistem",
+    "accessSetting": "Pengaturan Akses",
+    "userSetting": "Pengaturan Pengguna",
+    "adminCs": "Admin CS",
+    "adminCs.booking": "Booking",
+    "adminCs.booking.add": "Buat Booking",
+    "adminCs.booking.view": "Detail Booking",
+    "adminCs.booking.edit": "Edit Booking",
+    "headTechnician": "Head Technician",
+    "technician": "Technician"
+  },
+  "formRules": {
+    "required": "Harus diisi terlebih dahulu!",
+    "email": "Format email tidak sesuai!",
+    "minLetter": "Harus diisi dengan minimal {{min}} huruf!",
+    "maxLetter": "Harus diisi dengan maksimal {{min}} huruf!",
+    "minMaxLetter": "Harus diisi dengan {{minMax}} huruf!",
+    "minNumber": "Harus diisi dengan minimal {{min}} angka!",
+    "maxNumber": "Harus diisi dengan maksimal {{min}} angka!",
+    "minMaxNumber": "Harus diisi dengan {{minMax}} angka!",
+    "passwordPattern": "Harus terdapat 1 huruf besar (A-Z), 1 angka, dan 1 spesial karakter!",
+    "mobilePhoneValidator": "Harus diawali dengan 08"
+  },
+  "login": {
+    "title": "Sign In",
+    "subTitle": "Selamat Datang, silakan masukkan akun anda untuk melanjutkan!",
+    "form": {
+      "username": {
+        "label": "Username",
+        "placeholder": "Masukan username"
+      },
+      "password": {
+        "label": "pasword",
+        "placeholder": "Masukan password"
+      },
+      "submitButton": {
+        "label": "Sign In"
+      }
+    },
+    "forgotPassword": "Lupa Kata Sandi?",
+    "welcome": {
+      "title": "Selamat Datang di {{appName}}",
+      "subTitle": "Operasi Sistem Digital Service Teknisi Yang Di Lakukan Secara Terpusat Dalam Satu Platform"
+    }
+  },
+  "dashboard": {
+    "welcome": {
+      "title": "Halo",
+      "subTitle": "Selamat datang,",
+      "description": "di Dashboard Customer Service {{appName}}"
+    },
+    "upcomingService": {
+      "title": "Upcoming Service",
+      "table": {
+        "columns": {
+          "bookingNumber": {
+            "title": "Booking Number"
+          },
+          "customer": {
+            "title": "Customer"
+          },
+          "serviceDate": {
+            "title": "Service Date"
+          },
+          "action": {
+            "title": "Aksi",
+            "viewButton": {
+              "label": "Lihat"
+            }
+          }
+        }
+      }
+    },
+    "avgReview": {
+      "title": "AVG Review"
+    },
+    "avgTime": {
+      "title": "AVG Time",
+      "hours": "Hours"
+    },
+    "service": {
+      "title": "Service",
+      "finish": "Finish",
+      "cancel": "Cancel"
+    }
+  },
+  "accessSetting": {
+    "filter": {
+      "form": {
+        "accessName": {
+          "label": "Nama Akses",
+          "placeholder": "Cari Akses"
+        },
+        "status": {
+          "label": "Status",
+          "placeholder": "Pilih"
+        }
+      },
+      "addButton": {
+        "label": "Tambah"
+      }
+    },
+    "table": {
+      "columns": {
+        "no": "NO",
+        "accessName": "NAMA AKSES",
+        "description": "KETERANGAN",
+        "status": "STATUS",
+        "lastUpdate": "TERAKHIR DIUBAH",
+        "action": "AKSI"
+      },
+      "action": {
+        "viewButton": {
+          "label": "Lihat"
+        }
+      }
+    },
+    "formModal": {
+      "backButton": {
+        "label": "Kembali"
+      },
+      "saveButton": {
+        "label": "Simpan"
+      },
+      "modalTitle": "{{action}} Akses",
+      "form": {
+        "accessName": {
+          "label": "Nama Akses",
+          "placeholder": "Masukan nama akses"
+        },
+        "description": {
+          "label": "Keterangan",
+          "placeholder": "Masukan keterangan"
+        },
+        "status": {
+          "label": "Status",
+          "checkedChildren": "Aktif",
+          "unCheckedChildren": "Tidak Aktif"
+        },
+        "accessRight": {
+          "label": "Hak Akses"
+        }
+      }
+    }
+  }
+}

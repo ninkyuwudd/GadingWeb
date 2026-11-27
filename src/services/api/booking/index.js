@@ -1,0 +1,49 @@
+import service from 'auth/FetchInterceptor';
+import { useQuery, useMutation } from '@tanstack/react-query';
+
+export const useGetBooking = ({ params } = {}) =>
+  useQuery({
+    queryKey: ['get-booking', params],
+    queryFn: () => service.get('/api/v1/admin/service', { params }),
+  });
+
+export const useGetBookingDetail = ({ service_id } = {}) =>
+  useQuery({
+    queryKey: ['get-booking-detail', service_id],
+    queryFn: () => service.get(`/api/v1/admin/service/${service_id}`),
+  });
+
+export const useAcceptBooking = ({ onError, onSuccess } = {}) =>
+  useMutation({
+    onError,
+    onSuccess,
+    mutationKey: ['accept-booking'],
+    mutationFn: ({ service_id }) =>
+      service.put(`/api/v1/admin/service/${service_id}/accepted`),
+  });
+
+export const useRejectBooking = ({ onError, onSuccess } = {}) =>
+  useMutation({
+    onError,
+    onSuccess,
+    mutationKey: ['reject-booking'],
+    mutationFn: ({ service_id }) =>
+      service.put(`/api/v1/admin/service/${service_id}/reject`),
+  });
+
+export const useAddBooking = ({ onError, onSuccess } = {}) =>
+  useMutation({
+    onError,
+    onSuccess,
+    mutationKey: ['add-booking'],
+    mutationFn: ({ body }) => service.post('/api/v1/admin/service', body),
+  });
+
+export const useUpdateBooking = ({ onError, onSuccess } = {}) =>
+  useMutation({
+    onError,
+    onSuccess,
+    mutationKey: ['update-booking'],
+    mutationFn: ({ body, service_id }) =>
+      service.put(`/api/v1/admin/service/${service_id}/data`, body),
+  });
