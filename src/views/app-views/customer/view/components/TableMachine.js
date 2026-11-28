@@ -3,7 +3,13 @@ import React from 'react';
 import dayjs from 'dayjs';
 import { Table, Button } from 'antd';
 
-const TableMachine = ({ page, machines, onSelect, onPageChange }) => {
+const TableMachine = ({
+  page,
+  machines,
+  onSelect,
+  onPageChange,
+  selectedMachineId,
+}) => {
   const columns = [
     { dataIndex: 'id', title: 'ID MESIN' },
     { title: 'KODE', dataIndex: ['master_machine', 'code'] },
@@ -26,13 +32,16 @@ const TableMachine = ({ page, machines, onSelect, onPageChange }) => {
       title: 'AKSI',
       render: (_, row) => (
         <Button type="link" onClick={() => onSelect(row)}>
-          Lihat riwayat
+          {row.id === selectedMachineId ? 'Sedang dilihat' : 'Lihat riwayat'}
         </Button>
       ),
     },
   ];
   return (
     <Table
+      rowClassName={(row) =>
+        row.id === selectedMachineId ? 'customer-machine-row--selected' : ''
+      }
       pagination={{
         current: page,
         showSizeChanger: false,

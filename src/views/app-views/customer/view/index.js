@@ -1,15 +1,58 @@
-import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import React, { useRef, useState } from 'react';
 
 import i18n from 'lang';
 import dayjs from 'dayjs';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
-import { Col, Row, Card, Button, Divider, message } from 'antd';
+import { Col, Row, Card, Alert, Button, message } from 'antd';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 import { useCustomerOverview, exportCustomerProfile } from 'services/api/user';
+import {
+  ToolOutlined,
+  UserOutlined,
+  HistoryOutlined,
+  CalendarOutlined,
+  DatabaseOutlined,
+  DownloadOutlined,
+  ApartmentOutlined,
+  EnvironmentOutlined,
+} from '@ant-design/icons';
 
 import TableMachine from './components/TableMachine';
 import TableRepairHistory from './components/TableRepairHistory';
+
+import './customer-detail.css';
+
+const dateTime = (value, format = 'DD MMM YYYY, HH:mm') =>
+  value ? dayjs(value).format(format) : '-';
+
+const Section = ({ icon, title, extra, subtitle, children, tone = 'blue' }) => (
+  <Card
+    bordered={false}
+    className={`customer-section customer-section--${tone}`}
+  >
+    <div className="customer-section__heading">
+      <div className="customer-section__title-group">
+        <span aria-hidden="true" className="customer-section__icon">
+          {icon}
+        </span>
+        <div>
+          <h2>{title}</h2>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
+      </div>
+      {extra && <div className="customer-section__extra">{extra}</div>}
+    </div>
+    {children}
+  </Card>
+);
+
+const Field = ({ wide, label, value }) => (
+  <div className={`customer-field${wide ? ' customer-field--wide' : ''}`}>
+    <span className="customer-field__label">{label}</span>
+    <div className="customer-field__value">{value || '-'}</div>
+  </div>
+);
 
 const CustomerView = () => {
   const { t } = i18n;
@@ -17,7 +60,7 @@ const CustomerView = () => {
   const [page, setPage] = useState(1);
   const [selectedMachine, setSelectedMachine] = useState(null);
   const [exporting, setExporting] = useState(false);
-
+  const historyRef = useRef(null);
   const {
     error,
     isError,
@@ -31,10 +74,15 @@ const CustomerView = () => {
       : errorStatus === 404
         ? 'Data pelanggan atau layanan profil tidak ditemukan. Pastikan backend sudah diperbarui.'
         : 'Data pelanggan gagal dimuat. Periksa koneksi dan layanan backend, lalu coba lagi.';
-
-  const customersDetail = customerDetail?.data_body?.user ?? {};
+  const customer = customerDetail?.data_body?.user ?? {};
   const summary = customerDetail?.data_body?.summary;
   const machines = customerDetail?.data_body?.machines_paginated;
+  const address = customer.profile || {};
+  const branchNames = customer.branches
+    ?.map((branch) => branch.name)
+    .join(', ');
+  const selectedName =
+    selectedMachine?.master_machine?.name || selectedMachine?.name || 'Mesin';
   const downloadProfile = async () => {
     setExporting(true);
     try {
@@ -45,11 +93,17 @@ const CustomerView = () => {
       link.download = 'profil-pelanggan.xlsx';
       link.click();
       URL.revokeObjectURL(url);
-    } catch (error) {
+    } catch (downloadError) {
       message.error('Gagal mengunduh profil pelanggan.');
     } finally {
       setExporting(false);
     }
+  };
+  const selectMachine = (machine) => {
+    setSelectedMachine(machine);
+    requestAnimationFrame(() =>
+      historyRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    );
   };
 
   return (
@@ -57,163 +111,192 @@ const CustomerView = () => {
       goBack={`${APP_PREFIX_PATH}/customer`}
       breadcrumbs={[t('pages.customer'), t('pages.customer.view')]}
     >
-      <Card loading={isFetching}>
-        {isError ? (
-          <p>{errorText}</p>
-        ) : (
-          <>
-            <h4>Data Customer</h4>
-            <Button
-              className="mb-3"
-              loading={exporting}
-              onClick={downloadProfile}
-            >
-              Export Profil Excel
-            </Button>
-            <Row gutter={8}>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>Customer ID</div>
-                <p>{customersDetail.id || '-'}</p>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>Terdaftar sejak</div>
-                <p>
-                  {customersDetail.created_at
-                    ? dayjs(customersDetail.created_at).format('DD-MM-YYYY')
-                    : '-'}
-                </p>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>Customer Name</div>
-                <p>{customersDetail?.name ? customersDetail?.name : '-'}</p>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>Company Name</div>
-                <p>
-                  {customersDetail?.customer?.company_name
-                    ? customersDetail?.customer?.company_name
-                    : '-'}
-                </p>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>Email</div>
-                <p>{customersDetail?.email ? customersDetail?.email : '-'}</p>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>Phone Number</div>
-                <p>
-                  {customersDetail?.mobile_number
-                    ? customersDetail?.mobile_number
-                    : '-'}
-                </p>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>Branch</div>
+      {isError ? (
+        <Alert type="error" message={errorText} showIcon />
+      ) : isFetching && !customerDetail ? (
+        <Card loading />
+      ) : (
+        <div className="customer-detail">
+          <Card bordered={false} className="customer-hero">
+            <div className="customer-hero__inner">
+              <div className="customer-hero__identity">
+                <span aria-hidden="true" className="customer-hero__avatar">
+                  <UserOutlined />
+                </span>
                 <div>
-                  {customersDetail?.branches?.length !== 0
-                    ? customersDetail?.branches?.map((item) => {
-                        return <div key={item.id}>{item.name}</div>;
-                      })
-                    : '-'}
-                </div>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>Province</div>
-                <p>
-                  {customersDetail?.profile?.address_province
-                    ? customersDetail?.profile?.address_province
-                    : '-'}
-                </p>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>City</div>
-                <p>
-                  {customersDetail?.profile?.address_city
-                    ? customersDetail?.profile?.address_city
-                    : '-'}
-                </p>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>District</div>
-                <p>
-                  {customersDetail?.profile?.address_district
-                    ? customersDetail?.profile?.address_district
-                    : '-'}
-                </p>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>Sub-District</div>
-                <p>
-                  {customersDetail?.profile?.address_village
-                    ? customersDetail?.profile?.address_village
-                    : '-'}
-                </p>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <div>Zip Code</div>
-                <p>
-                  {customersDetail?.profile?.address_postal_code
-                    ? customersDetail?.profile?.address_postal_code
-                    : '-'}
-                </p>
-              </Col>
-              <Col lg={16} xl={12} sm={12} span={24}>
-                <div>Address</div>
-                <div className="d-flex">
+                  <span className="customer-hero__eyebrow">
+                    Service center / profil pelanggan
+                  </span>
+                  <h1>{customer.name || 'Pelanggan'}</h1>
                   <p>
-                    {customersDetail?.profile?.address_detail
-                      ? customersDetail?.profile?.address_detail
-                      : '-'}
+                    {customer.customer?.company_name || 'Pelanggan service'}
+                    {branchNames ? ` · ${branchNames}` : ''}
                   </p>
                 </div>
-              </Col>
-            </Row>
-            <Divider dashed />
-            <h4>Ringkasan pelanggan</h4>
-            <p>
-              Jumlah mesin: <b>{summary?.machine_count ?? 0}</b> &nbsp; | &nbsp;
-              Total work order: <b>{summary?.service_count ?? 0}</b> &nbsp; |
-              &nbsp; Order terakhir dibuat:{' '}
-              <b>
-                {summary?.last_service_at
-                  ? dayjs(summary.last_service_at).format('DD-MM-YYYY HH:mm')
-                  : '-'}
-              </b>
-            </p>
-            <p>
-              Ringkasan dan riwayat mengikuti hak akses cabang. Mesin yang tidak
-              memiliki work order yang dapat diakses hanya ditampilkan kepada
-              HO.
-            </p>
-            <Divider dashed />
-            <h4>Mesin pelanggan</h4>
+              </div>
+              <Button
+                loading={exporting}
+                onClick={downloadProfile}
+                icon={<DownloadOutlined />}
+              >
+                Export Profil Excel
+              </Button>
+            </div>
+          </Card>
+
+          <Row gutter={[16, 16]}>
+            <Col lg={8} xs={24} sm={12}>
+              <div className="customer-stat">
+                <span className="customer-stat__icon customer-stat__icon--blue">
+                  <ToolOutlined />
+                </span>
+                <div>
+                  <span>Mesin yang dapat diakses</span>
+                  <strong>{summary?.machine_count ?? '-'}</strong>
+                  <small>Unit terdaftar</small>
+                </div>
+              </div>
+            </Col>
+            <Col lg={8} xs={24} sm={12}>
+              <div className="customer-stat">
+                <span className="customer-stat__icon customer-stat__icon--teal">
+                  <DatabaseOutlined />
+                </span>
+                <div>
+                  <span>Work order yang dapat diakses</span>
+                  <strong>{summary?.service_count ?? '-'}</strong>
+                  <small>Seluruh status service</small>
+                </div>
+              </div>
+            </Col>
+            <Col lg={8} xs={24} sm={24}>
+              <div className="customer-stat">
+                <span className="customer-stat__icon customer-stat__icon--amber">
+                  <CalendarOutlined />
+                </span>
+                <div>
+                  <span>Order terakhir dibuat</span>
+                  <strong className="customer-stat__date">
+                    {dateTime(summary?.last_service_at)}
+                  </strong>
+                  <small>Berdasarkan tanggal order</small>
+                </div>
+              </div>
+            </Col>
+          </Row>
+          <p className="customer-detail__hint">
+            Ringkasan dan riwayat mengikuti hak akses cabang. Mesin tanpa work
+            order yang dapat diakses hanya ditampilkan kepada HO.
+          </p>
+
+          <Row gutter={[16, 16]}>
+            <Col xs={24} lg={12}>
+              <Section
+                tone="teal"
+                icon={<UserOutlined />}
+                title="Informasi pelanggan"
+                subtitle="Identitas dan kontak"
+              >
+                <div className="customer-info-grid">
+                  <Field value={customer.name} label="Nama pelanggan" />
+                  <Field
+                    label="Perusahaan"
+                    value={customer.customer?.company_name}
+                  />
+                  <Field label="Nomor telepon" value={customer.mobile_number} />
+                  <Field label="Email" value={customer.email} />
+                  <Field value={branchNames} label="Cabang terdaftar" />
+                  <Field
+                    label="Terdaftar sejak"
+                    value={dateTime(customer.created_at, 'DD MMM YYYY')}
+                  />
+                  <Field label="Customer ID" value={customer.id} wide />
+                </div>
+              </Section>
+            </Col>
+            <Col xs={24} lg={12}>
+              <Section
+                tone="violet"
+                title="Alamat pelanggan"
+                icon={<EnvironmentOutlined />}
+                subtitle="Lokasi yang tercatat pada profil"
+              >
+                <div className="customer-info-grid">
+                  <Field
+                    label="Alamat lengkap"
+                    value={address.address_detail}
+                    wide
+                  />
+                  <Field
+                    label="Kota / kabupaten"
+                    value={address.address_city}
+                  />
+                  <Field label="Provinsi" value={address.address_province} />
+                  <Field label="Kecamatan" value={address.address_district} />
+                  <Field label="Kelurahan" value={address.address_village} />
+                  <Field label="Kode pos" value={address.address_postal_code} />
+                </div>
+              </Section>
+            </Col>
+          </Row>
+
+          <Section
+            tone="amber"
+            title="Mesin pelanggan"
+            icon={<ApartmentOutlined />}
+            subtitle="Pilih satu unit untuk melihat riwayat service berdasarkan mesin"
+          >
             <TableMachine
               page={page}
               machines={machines}
               onPageChange={setPage}
-              onSelect={setSelectedMachine}
+              onSelect={selectMachine}
+              selectedMachineId={selectedMachine?.id}
             />
-            <Divider dashed />
-            <h4>
-              Riwayat Service{' '}
-              {selectedMachine
-                ? `— ${selectedMachine.name || selectedMachine.master_machine?.name || 'Mesin'} (${selectedMachine.serial_number || 'tanpa serial'})`
-                : 'Pelanggan'}
-            </h4>
-            {selectedMachine && (
-              <Button className="mb-3" onClick={() => setSelectedMachine(null)}>
-                Tampilkan semua mesin
-              </Button>
-            )}
-            <TableRepairHistory
-              userId={id}
-              machineId={selectedMachine?.id}
-              key={selectedMachine?.id || 'all'}
-            />
-          </>
-        )}
-      </Card>
+          </Section>
+
+          <div ref={historyRef} className="customer-history-anchor">
+            <Section
+              extra={
+                selectedMachine && (
+                  <Button onClick={() => setSelectedMachine(null)}>
+                    Tampilkan semua mesin
+                  </Button>
+                )
+              }
+              title="Riwayat service"
+              icon={<HistoryOutlined />}
+              subtitle="Daftar pekerjaan dan ekspor sesuai mesin yang dipilih"
+            >
+              <div
+                className={`customer-history-filter${selectedMachine ? ' customer-history-filter--active' : ''}`}
+              >
+                <span>
+                  {selectedMachine
+                    ? 'RIWAYAT UNIT TERPILIH'
+                    : 'MENAMPILKAN SEMUA MESIN'}
+                </span>
+                <strong>
+                  {selectedMachine ? selectedName : 'Seluruh riwayat pelanggan'}
+                </strong>
+                {selectedMachine && (
+                  <small>
+                    Nomor seri:{' '}
+                    {selectedMachine.serial_number || 'Tidak tercatat'}
+                  </small>
+                )}
+              </div>
+              <TableRepairHistory
+                userId={id}
+                machineId={selectedMachine?.id}
+                key={selectedMachine?.id || 'all'}
+              />
+            </Section>
+          </div>
+        </div>
+      )}
     </LayoutContainer>
   );
 };
+
 export default CustomerView;
