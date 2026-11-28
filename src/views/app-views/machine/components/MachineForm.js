@@ -45,7 +45,7 @@ const MachineAdd = ({
       is_active: isEditing ? values?.is_active : true,
       machine_category_id: values?.machine_category_id,
       photo_img: values?.photo_img?.[0]?.name || selected?.photo_img,
-      barcode_img: values?.barcode_img?.[0]?.name || selected.barcode_img,
+      barcode_img: values?.barcode_img?.[0]?.name || selected?.barcode_img,
     };
     if (isEditing) {
       editMachine({ body, machine_id: selected?.id });
@@ -64,16 +64,26 @@ const MachineAdd = ({
         is_active: selected?.is_active,
         barcode_code: selected?.barcode_code,
         machine_category_id: selected?.machine_category_id,
-        photo_img: [
-          {
-            url: selected?.photo_image_path_full,
-          },
-        ],
-        barcode_img: [
-          {
-            url: selected?.barcode_image_path_full,
-          },
-        ],
+        photo_img: selected?.photo_img
+          ? [
+              {
+                uid: 'photo',
+                status: 'done',
+                name: selected.photo_img,
+                url: selected.photo_image_path_full,
+              },
+            ]
+          : [],
+        barcode_img: selected?.barcode_img
+          ? [
+              {
+                uid: 'barcode',
+                status: 'done',
+                name: selected.barcode_img,
+                url: selected.barcode_image_path_full,
+              },
+            ]
+          : [],
       });
     } else {
       formAddMachine.resetFields();

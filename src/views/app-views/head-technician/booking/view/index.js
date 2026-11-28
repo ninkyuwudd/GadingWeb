@@ -52,6 +52,7 @@ const BookingView = () => {
               <ModalAssignTechnician
                 serviceId={id}
                 onSuccess={reftechBooking}
+                branchId={bookingDetail.branch_id}
               />
             )}
             {!!(
@@ -62,6 +63,7 @@ const BookingView = () => {
                 serviceId={id}
                 onSuccess={reftechBooking}
                 buttonLabel="Ubah Technician"
+                branchId={bookingDetail.branch_id}
               />
             )}
           </Space>

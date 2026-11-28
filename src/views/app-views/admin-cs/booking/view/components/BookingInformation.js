@@ -163,7 +163,7 @@ const BookingInformation = ({ bookingDetail, reftechBooking }) => {
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Branch'}>
+          <Form.Item label={'Cabang terdaftar pelanggan'}>
             <b>
               {userDetail.branches?.length ? (
                 <div>

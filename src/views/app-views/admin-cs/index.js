@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
 import i18n from 'lang';
 import dayjs from 'dayjs';
@@ -43,19 +44,22 @@ const statusOptions = [
 const AdminCs = () => {
   const { t } = i18n;
   const [form] = Form.useForm();
+  const userType = useSelector((state) => state.auth.user?.type);
   const booking_code = Form.useWatch('booking_code', form);
   const customer_name = Form.useWatch('customer_name', form);
   const technician_name = Form.useWatch('technician_name', form);
   const status = Form.useWatch('status', form);
   const date_range = Form.useWatch('date_range', form);
   const branch_id = Form.useWatch('branch_id', form);
+  const service_type = Form.useWatch('service_type', form);
+  const branch_unknown = Form.useWatch('branch_unknown', form);
 
-  let from_booking_date = undefined;
-  let to_booking_date = undefined;
+  let from_created_date = undefined;
+  let to_created_date = undefined;
 
   if (date_range?.length) {
-    from_booking_date = dayjs(date_range[0]).format('YYYY-MM-DD');
-    to_booking_date = dayjs(date_range[1]).format('YYYY-MM-DD');
+    from_created_date = dayjs(date_range[0]).format('YYYY-MM-DD');
+    to_created_date = dayjs(date_range[1]).format('YYYY-MM-DD');
   }
 
   const {
@@ -69,12 +73,14 @@ const AdminCs = () => {
   const filterParams = {
     page,
     size: pageSize,
-    to_booking_date,
-    from_booking_date,
+    to_created_date,
+    from_created_date,
     status: status || undefined,
     branch_id: branch_id || undefined,
+    service_type: service_type || undefined,
     booking_code: booking_code || undefined,
     customer_name: customer_name || undefined,
+    branch_unknown: branch_unknown || undefined,
     technician_name: technician_name || undefined,
   };
 
@@ -117,6 +123,11 @@ const AdminCs = () => {
       title: t('adminCs.list.table.columns.companyName'),
     },
     {
+      dataIndex: ['branch', 'name'],
+      title: 'CABANG PENANGGUNG JAWAB',
+      render: (value) => value || 'Belum diketahui',
+    },
+    {
       dataIndex: ['technician', 'name'],
       title: t('adminCs.list.table.columns.technician'),
     },
@@ -129,6 +140,14 @@ const AdminCs = () => {
     {
       title: t('adminCs.list.table.columns.machine'),
       dataIndex: ['machine', 'master_machine', 'name'],
+    },
+    { title: 'NO. SERI', dataIndex: ['machine', 'serial_number'] },
+    { title: 'KELUHAN', dataIndex: ['detail', 'problem'] },
+    {
+      title: 'SELESAI PERBAIKAN',
+      dataIndex: ['detail', 'finish_datetime'],
+      render: (value) =>
+        value ? dayjs(value).format('DD-MM-YYYY HH:mm') : '-',
     },
     {
       title: 'LAYANAN',
@@ -211,10 +230,7 @@ const AdminCs = () => {
               </Form.Item>
             </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
-              <Form.Item
-                name="date_range"
-                label={t('adminCs.list.filter.form.dateRange.label')}
-              >
+              <Form.Item name="date_range" label="Tanggal order dibuat">
                 <DatePicker.RangePicker className="w-100" allowClear />
               </Form.Item>
             </Col>
@@ -223,6 +239,29 @@ const AdminCs = () => {
                 <ServiceBranchSelect />
               </Form.Item>
             </Col>
+            <Col lg={8} xl={6} sm={12} span={24}>
+              <Form.Item name="service_type" label="Jenis layanan">
+                <Select
+                  options={[
+                    { label: 'Servis', value: 'SERVICES' },
+                    { value: 'NEW_INSTALL', label: 'Install Baru' },
+                  ]}
+                  allowClear
+                />
+              </Form.Item>
+            </Col>
+            {userType === 'SUPER_ADMIN' && (
+              <Col lg={8} xl={6} sm={12} span={24}>
+                <Form.Item name="branch_unknown" label="Kondisi cabang">
+                  <Select
+                    options={[
+                      { value: '1', label: 'Belum diketahui / ditentukan' },
+                    ]}
+                    allowClear
+                  />
+                </Form.Item>
+              </Col>
+            )}
             <Col
               lg={8}
               xl={18}
@@ -259,6 +298,7 @@ const AdminCs = () => {
           columns={columns}
           dataSource={rows}
           loading={isFetching}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
     </LayoutContainer>

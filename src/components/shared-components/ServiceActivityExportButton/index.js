@@ -83,7 +83,7 @@ const ServiceActivityExportButton = ({ branchId }) => {
           </Form.Item>
         </Form>
         <p>
-          Riwayat lama mungkin tidak menyimpan peran petugas. Cabang pelanggan
+          Riwayat lama mungkin tidak menyimpan peran petugas. Cabang work order
           dan teknisi yang ditampilkan adalah data saat ini.
         </p>
       </Modal>

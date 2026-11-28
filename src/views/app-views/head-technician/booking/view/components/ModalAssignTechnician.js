@@ -9,6 +9,7 @@ import { useAssignTechnician } from 'services/api/booking';
 import { useSearchUser, useGetUserDetail } from 'services/api/user';
 
 const ModalAssignTechnician = ({
+  branchId,
   onSuccess,
   serviceId,
   buttonLabel = 'Assign Technician',
@@ -23,6 +24,7 @@ const ModalAssignTechnician = ({
     useSearchUser({
       params: {
         type: 'TECH',
+        branch_id: branchId || undefined,
         keyword: technicianSearchValue || undefined,
       },
     });

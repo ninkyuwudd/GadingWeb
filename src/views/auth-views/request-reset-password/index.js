@@ -19,7 +19,7 @@ const RequestResetPassword = () => {
   });
   const onFinish = async () => {
     const reqBody = await form.validateFields();
-    requestReset({ body: reqBody });
+    requestReset({ body: { otp_type: 'EMAIL', account: reqBody.email } });
   };
   return (
     <div className="h-100">

@@ -13,6 +13,7 @@ const UploadAvatarImage = ({ value, onChange, maxFiles = 5 }) => {
       const newFile = {
         status: 'done',
         url: res?.data_body?.image_url,
+        uid: res?.data_body?.image_path,
         name: res?.data_body?.image_path,
       };
       setFileList([...fileList, newFile]);
@@ -36,11 +37,11 @@ const UploadAvatarImage = ({ value, onChange, maxFiles = 5 }) => {
 
   return (
     <Upload
-      accept="image/*"
       fileList={fileList}
       listType="picture-card"
       beforeUpload={() => false}
       onChange={({ file }) => onChangeFile(file)}
+      accept="image/jpeg,image/png,image/gif,image/webp"
     >
       {fileList.length >= maxFiles ? null : isPending ? (
         'Mengupload...'

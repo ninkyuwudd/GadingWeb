@@ -72,8 +72,8 @@ const ModalOtpTransaction = ({
   };
 
   useEffect(() => {
-    if (open) handleStartCountdown();
-  }, []);
+    if (open && !countdownTime) handleStartCountdown();
+  }, [open]);
 
   const formatRemainingTime =
     dayjs(remainingTime).minute() + ':' + dayjs(remainingTime).second();
@@ -92,7 +92,8 @@ const ModalOtpTransaction = ({
     resetPassword({
       body: {
         otp: otp,
-        email: email,
+        account: email,
+        otp_type: 'EMAIL',
         new_password: password,
         confirm_password: passwordConfirmation,
       },
@@ -206,7 +207,13 @@ const ModalOtpTransaction = ({
               {isPendingRequestReset ? (
                 <a>Mengirim Ulang...</a>
               ) : (
-                <a onClick={() => requestReset({ body: { email: email } })}>
+                <a
+                  onClick={() =>
+                    requestReset({
+                      body: { account: email, otp_type: 'EMAIL' },
+                    })
+                  }
+                >
                   Kirim Ulang
                 </a>
               )}

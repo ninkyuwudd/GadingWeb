@@ -21,6 +21,7 @@ import StatusSteps from './components/StatusSteps';
 import AfterService from './components/AfterService';
 // import ModalOnLocation from './components/ModalOnLocation';
 import BookingInformation from './components/BookingInformation';
+import ServiceBranchControl from './components/ServiceBranchControl';
 // import ModalAssignTechnician from './components/ModalAssignTechnician';
 import TechnicianInformation from './components/TechnicianInformation';
 import AdditionalInformation from './components/AdditionalInformation';
@@ -55,23 +56,6 @@ const BookingView = () => {
       setIsRejected(false);
     },
   });
-
-  const onAcceptConfirmation = () => {
-    Modal.confirm({
-      title: 'Info',
-      okText: 'Lanjutkan',
-      cancelText: 'Batalkan',
-      onOk: () => acceptBooking({ service_id: id }).catch(console.log),
-      content: (
-        <div>
-          Apakah Anda yakin untuk memproses service ini?
-          <br />
-          Service akan diteruskan ke kepala teknisi dan data customer tidak
-          dapat diubah.
-        </div>
-      ),
-    });
-  };
 
   const onCancelConfirmation = async () => {
     try {
@@ -113,6 +97,11 @@ const BookingView = () => {
         <BookingInformation
           bookingDetail={bookingDetail}
           reftechBooking={reftechBooking}
+        />
+        <ServiceBranchControl
+          booking={bookingDetail}
+          onRefresh={reftechBooking}
+          onAccept={(branch_id) => acceptBooking({ branch_id, service_id: id })}
         />
         {isRejected && (
           <div className="mb-3">
@@ -166,11 +155,6 @@ const BookingView = () => {
                     Edit
                   </Button>
                 </Link>
-              )}
-              {bookingDetail.status_label === 'pending' && (
-                <Button type="primary" onClick={onAcceptConfirmation}>
-                  Accept
-                </Button>
               )}
               {/* {!!(
             bookingDetail.status_label === 'accepted' &&
