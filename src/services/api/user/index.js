@@ -14,6 +14,27 @@ export const useGetUserDetail = ({ user_id } = {}) =>
     queryFn: () => service.get(`/api/v1/admin/user/${user_id}`),
   });
 
+export const useCustomerOverview = (userId, page = 1) =>
+  useQuery({
+    enabled: !!userId,
+    queryKey: ['customer-overview', userId, page],
+    queryFn: () =>
+      service.get(`/api/v1/admin/customer/${userId}/overview`, {
+        params: { page, size: 10 },
+      }),
+  });
+
+export const exportCustomerProfile = (userId) =>
+  service.get(`/api/v1/admin/customer/${userId}/export-profile`, {
+    responseType: 'blob',
+  });
+
+export const exportCustomerMaster = (params) =>
+  service.get('/api/v1/admin/customer/export-master', {
+    params,
+    responseType: 'blob',
+  });
+
 export const useSearchUser = ({ params, enabled } = {}) =>
   useQuery({
     enabled,

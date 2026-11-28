@@ -1,19 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import i18n from 'lang';
 import { Input } from 'antd';
-import { Form, Button } from 'antd';
+import { Form, Button, message } from 'antd';
 import { Col, Row, Card, Table } from 'antd';
-import { useGetUser } from 'services/api/user';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import { usePagination } from 'utils/hooks/usePaginaton';
 import { useGetTableData } from 'utils/hooks/useGetTableData';
+import { useGetUser, exportCustomerMaster } from 'services/api/user';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 
 const Customer = () => {
   const { t } = i18n;
   const [form] = Form.useForm();
+  const [exporting, setExporting] = useState(false);
 
   const customer_name = Form.useWatch('customer_name', form);
 
@@ -30,6 +31,26 @@ const Customer = () => {
     size: pageSize,
     type: 'CUSTOMER',
     keyword: customer_name || undefined,
+  };
+  const download = async () => {
+    setExporting(true);
+    try {
+      const blob = await exportCustomerMaster({
+        keyword: customer_name || undefined,
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'master-pelanggan.xlsx';
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      message.error(
+        'Gagal mengunduh. Jika hasil lebih dari 2.000 pelanggan, persempit pencarian nama.'
+      );
+    } finally {
+      setExporting(false);
+    }
   };
 
   const { data, isFetching } = useGetUser({
@@ -103,6 +124,9 @@ const Customer = () => {
               style={{ textAlignLast: 'end' }}
             >
               <Form.Item label="">
+                <Button className="mr-2" onClick={download} loading={exporting}>
+                  Export Customer Excel
+                </Button>
                 <Link to={`${APP_PREFIX_PATH}/customer/add`}>
                   <Button type="primary">Buat Customer</Button>
                 </Link>

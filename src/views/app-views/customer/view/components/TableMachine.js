@@ -1,74 +1,53 @@
 import React from 'react';
 
 import dayjs from 'dayjs';
-import { Table } from 'antd';
-import { useSearchMachine } from 'services/api/machine';
-import { useGetTableData } from 'utils/hooks/useGetTableData';
+import { Table, Button } from 'antd';
 
-const TableMachine = ({ userId }) => {
-  const filterParams = {
-    user_id: userId,
-  };
-
-  const { data, isFetching } = useSearchMachine({
-    params: filterParams,
-  });
-
-  const { rows } = useGetTableData({
-    data: data?.data_body?.machines_paginated?.data,
-  });
-
+const TableMachine = ({ page, machines, onSelect, onPageChange }) => {
   const columns = [
-    {
-      title: 'NO',
-      dataIndex: 'number',
-      render: (_, __, index) => index + 1,
-    },
-    // {
-    //   title: 'FOTO MESIN',
-    //   dataIndex: 'image_path_full',
-    //   render: (value) => (
-    //     <Image
-    //       width={40}
-    //       height={40}
-    //       src={`${value}`}
-    //       className="rounded"
-    //       style={{ objectFit: 'cover' }}
-    //     />
-    //   ),
-    // },
-    {
-      title: 'KODE MESIN',
-      dataIndex: ['master_machine', 'code'],
-    },
+    { dataIndex: 'id', title: 'ID MESIN' },
+    { title: 'KODE', dataIndex: ['master_machine', 'code'] },
     {
       title: 'NAMA',
-      dataIndex: ['master_machine', 'name'],
+      render: (_, row) => row.master_machine?.name || row.name || '-',
     },
-    // {
-    //   title: 'TIPE',
-    //   dataIndex: 'type',
-    // },
     {
       title: 'SERIAL NUMBER',
       dataIndex: 'serial_number',
+      render: (value) => value || '-',
     },
     {
       title: 'TANGGAL PEMBELIAN',
       dataIndex: 'purchased_date',
-      render: (value) => dayjs(value).format('DD-MM-YYYY'),
+      render: (value) => (value ? dayjs(value).format('DD-MM-YYYY') : '-'),
+    },
+    { title: 'JUMLAH WO', dataIndex: 'service_count' },
+    {
+      title: 'AKSI',
+      render: (_, row) => (
+        <Button type="link" onClick={() => onSelect(row)}>
+          Lihat riwayat
+        </Button>
+      ),
     },
   ];
-
   return (
     <Table
-      rowKey="key"
+      pagination={{
+        current: page,
+        showSizeChanger: false,
+        hideOnSinglePage: true,
+        onChange: onPageChange,
+        total: machines?.total || 0,
+        pageSize: machines?.per_page || 10,
+      }}
+      rowKey="id"
       size="small"
       columns={columns}
-      dataSource={rows}
-      loading={isFetching}
-      pagination={{ hideOnSinglePage: true, showSizeChanger: false }}
+      scroll={{ x: 'max-content' }}
+      dataSource={machines?.data || []}
     />
   );
 };
+
 export default TableMachine;
