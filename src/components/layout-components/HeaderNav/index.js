@@ -18,6 +18,7 @@ import NavEdge from './NavEdge';
 import NavItem from '../NavItem';
 import NavProfile from '../NavProfile';
 import HeaderWrapper from './HeaderWrapper';
+import NavNotification from '../NavNotification';
 
 export const HeaderNav = (props) => {
   const { isMobile } = props;
@@ -97,6 +98,7 @@ export const HeaderNav = (props) => {
             )}
           </NavEdge>
           <NavEdge right>
+            <NavNotification mode={navMode} />
             <NavProfile mode={navMode} />
           </NavEdge>
         </Nav>

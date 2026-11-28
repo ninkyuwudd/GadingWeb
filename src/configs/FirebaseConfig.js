@@ -1,12 +1,17 @@
-const FirebaseConfig = {
-  projectId: 'emilus',
-  measurementId: 'G-8KE7HJB252',
-  messagingSenderId: '807555350717',
-  storageBucket: 'emilus.appspot.com',
-  authDomain: 'emilus.firebaseapp.com',
-  databaseURL: 'https://emilus.firebaseio.com',
-  apiKey: 'AIzaSyAOWoRQGoegkmwnCca7B2GG5GUG_ZP1lcM',
-  appId: '1:807555350717:web:145ba7c21af47203a2f7d4',
+import { initializeApp } from 'firebase/app';
+import { getMessaging } from 'firebase/messaging';
+
+const firebaseConfig = {
+  measurementId: 'G-LH233F1MWW',
+  projectId: 'gading-murni-476e7',
+  messagingSenderId: '406757309596',
+  storageBucket: 'gading-murni-476e7.appspot.com',
+  authDomain: 'gading-murni-476e7.firebaseapp.com',
+  apiKey: 'AIzaSyAk-yi5-VDSMarp5LjXOftxWvqG5aHveO8',
+  appId: '1:406757309596:web:a6b0f8d1e918911bdcc159',
 };
 
-export default FirebaseConfig;
+const app = initializeApp(firebaseConfig);
+const messaging = getMessaging(app);
+
+export { messaging, firebaseConfig };

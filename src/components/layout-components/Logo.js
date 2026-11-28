@@ -1,11 +1,12 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 
 import utils from 'utils';
 import { Grid } from 'antd';
 import styled from '@emotion/styled';
-import { APP_NAME } from 'configs/AppConfig';
 import { TEMPLATE } from 'constants/ThemeConstant';
+import { APP_NAME, APP_PREFIX_PATH } from 'configs/AppConfig';
 import {
   NAV_TYPE_TOP,
   SIDE_NAV_WIDTH,
@@ -63,7 +64,13 @@ export const Logo = ({ logoType, mobileLogo }) => {
       style={{ width: `${getLogoWidthGutter()}` }}
       className={isMobile && !mobileLogo ? 'd-none' : 'logo'}
     >
-      <img src={getLogo()} alt={`${APP_NAME} logo`} />
+      <Link to={`${APP_PREFIX_PATH}/dashboard`}>
+        <img
+          src={getLogo()}
+          alt={`${APP_NAME} logo`}
+          style={{ width: navCollapsed ? '35px' : '130px' }}
+        />
+      </Link>
     </LogoWrapper>
   );
 };

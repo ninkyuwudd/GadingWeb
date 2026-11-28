@@ -1,6 +1,8 @@
 import React from 'react';
+import { useSelector } from 'react-redux';
 import { Route, Navigate, Routes as RouterRoutes } from 'react-router-dom';
 
+import _ from 'lodash';
 import { AUTHENTICATED_ENTRY } from 'configs/AppConfig';
 import { publicRoutes, protectedRoutes } from 'configs/RoutesConfig';
 
@@ -9,6 +11,22 @@ import PublicRoute from './PublicRoute';
 import ProtectedRoute from './ProtectedRoute';
 
 const Routes = () => {
+  const user = useSelector((state) => state?.auth?.user);
+  const accessMenus = (user?.roles?.[0] || user?.role)?.access_menus;
+
+  const getProtectedRoutes = () => {
+    const newProtectedRoutes = [];
+    _.forEach(protectedRoutes, (item) => {
+      const name = item.key;
+      const findMenu = accessMenus?.find(
+        (x) => x.name === name || name.includes(`${x.name}-`)
+      );
+      if (item?.meta?.showAccess || findMenu) newProtectedRoutes.push(item);
+    });
+    return newProtectedRoutes;
+  };
+
+  const newProtectedRoutes = getProtectedRoutes();
   return (
     <RouterRoutes>
       <Route path="/" element={<ProtectedRoute />}>
@@ -16,7 +34,7 @@ const Routes = () => {
           path="/"
           element={<Navigate to={AUTHENTICATED_ENTRY} replace />}
         />
-        {protectedRoutes.map((route, index) => {
+        {newProtectedRoutes.map((route, index) => {
           return (
             <Route
               element={

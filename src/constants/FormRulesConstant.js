@@ -99,7 +99,7 @@ export const FORM_RULES = {
     {
       validator: (rule, value, callback) => {
         if (value && !value.startsWith('08')) {
-          callback(t('mobilePhoneValidator'));
+          callback(t('formRules.mobilePhoneValidator'));
         } else {
           callback();
         }

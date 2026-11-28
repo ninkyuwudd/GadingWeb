@@ -34,7 +34,8 @@ service.interceptors.response.use(
     return response.data;
   },
   (error) => {
-    let defaultErrorMessage = 'Internal Server Error';
+    // let defaultErrorMessage = 'Internal Server Error';
+    let defaultErrorMessage = 'Sedang Offline / Internet Putus';
     let errorMessage =
       error?.response?.data?.data_header?.message || defaultErrorMessage;
 
@@ -48,7 +49,8 @@ service.interceptors.response.use(
     }
 
     if (error?.response?.status === 500) {
-      errorMessage = 'Internal Server Error';
+      // errorMessage = 'Internal Server Error';
+      errorMessage = 'Sedang Offline / Internet Putus';
     }
 
     if (error?.response?.status === 508) {

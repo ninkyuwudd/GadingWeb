@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 
 import dayjs from 'dayjs';
+import { Tag } from 'antd';
 import { message } from 'antd';
 import { DatePicker } from 'antd';
 import { Modal, Button } from 'antd';
@@ -11,7 +12,12 @@ import { FORM_RULES } from 'constants/FormRulesConstant';
 import { useDisclosure } from 'utils/hooks/useDisclosure';
 import { useGetMachineDetail } from 'services/api/machine';
 
-const ModalScheduleForm = ({ onSuccess, serviceId, scheduleDatetime }) => {
+const ModalScheduleForm = ({
+  hidden,
+  onSuccess,
+  serviceId,
+  scheduleDatetime,
+}) => {
   const { open, onOpen, onClose } = useDisclosure();
   const [form] = Form.useForm();
 
@@ -40,7 +46,7 @@ const ModalScheduleForm = ({ onSuccess, serviceId, scheduleDatetime }) => {
   }, [form, open, scheduleDatetime]);
 
   return (
-    <div>
+    <div hidden={hidden}>
       <a size="small" type="primary" onClick={onOpen}>
         Ganti Jadwal
       </a>
@@ -97,115 +103,155 @@ const BookingInformation = ({ bookingDetail, reftechBooking }) => {
   });
   const machineDetail = machineResponse?.data_body?.machine ?? {};
 
+  const serviceTypeKeys = {
+    SERVICES: 'Servis',
+    NEW_INSTALL: 'Install Baru',
+  };
+
+  const statusOptions = [
+    { value: 'pending', label: 'Menunggu', badgeColor: 'warning' },
+    { value: 'accepted', label: 'Diterima', badgeColor: 'lime' },
+    { label: 'Ditolak', value: 'rejected', badgeColor: 'error' },
+    { value: 'on_going', label: 'Outstanding', badgeColor: 'processing' },
+    { value: 'on_process', badgeColor: 'purple', label: 'Proses Perbaikan' },
+    {
+      badgeColor: 'cyan',
+      value: 'waiting_approval',
+      label: 'Persetujuan Customer',
+    },
+    { value: 'finish', label: 'Finish', badgeColor: 'success' },
+    { value: 'cancel', label: 'Cancel', badgeColor: 'red' },
+  ];
+
+  const status = statusOptions.find(
+    (x) => x.value === bookingDetail?.status_label
+  );
+
   return (
     <Form layout="vertical">
       <Row gutter={16} align="bottom">
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Booking Number'}>
-            {bookingDetail.booking_code || '-'}
+            <b>{bookingDetail.booking_code || '-'}</b>
+          </Form.Item>
+        </Col>
+        <Col lg={8} xl={6} sm={12} span={24}>
+          <Form.Item label={'Status'}>
+            <b>
+              <Tag color={status.badgeColor}>{status.label}</Tag>
+            </b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Customer Name'}>
-            {userDetail.name || '-'}
+            <b>{userDetail.name || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Company Name'}>
-            {userDetail.customer?.company_name || '-'}
+            <b>{userDetail.customer?.company_name || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Email'}>{userDetail.email || '-'}</Form.Item>
+          <Form.Item label={'Email'}>
+            <b>{userDetail.email || '-'}</b>
+          </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Phone Number'}>
-            {userDetail.mobile_number || '-'}
+            <b>{userDetail.mobile_number || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Branch'}>
-            {userDetail.branches?.length ? (
-              <div>
-                {userDetail.branches.map((branch, index) => (
-                  <div key={index}>{branch.name}</div>
-                ))}
-              </div>
-            ) : (
-              '-'
-            )}
+            <b>
+              {userDetail.branches?.length ? (
+                <div>
+                  {userDetail.branches.map((branch, index) => (
+                    <div key={index}>{branch.name}</div>
+                  ))}
+                </div>
+              ) : (
+                '-'
+              )}
+            </b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Province'}>
-            {userDetail.profile?.address_province || '-'}
+            <b>{userDetail.profile?.address_province || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'City'}>
-            {userDetail.profile?.address_city || '-'}
+            <b>{userDetail.profile?.address_city || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'District'}>
-            {userDetail.profile?.address_district || '-'}
+            <b>{userDetail.profile?.address_district || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Sub District'}>
-            {userDetail.profile?.address_village || '-'}
+            <b>{userDetail.profile?.address_village || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Zip Code'}>
-            {userDetail.profile?.address_postal_code || '-'}
+            <b>{userDetail.profile?.address_postal_code || '-'}</b>
           </Form.Item>
         </Col>
         <Col span={24}>
           <Form.Item label={'Street Name'}>
-            {userDetail.profile?.address_detail || '-'}
+            <b>{userDetail.profile?.address_detail || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Machine Name'}>
-            {machineDetail.name || '-'}
+            <b>{machineDetail?.master_machine?.name || '-'}</b>
+          </Form.Item>
+        </Col>
+        <Col lg={8} xl={6} sm={12} span={24}>
+          <Form.Item label={'Machine Code'}>
+            <b>{machineDetail?.master_machine?.code || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Serial Number'}>
-            {machineDetail.serial_number || '-'}
+            <b>{machineDetail.serial_number || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Type'}>{machineDetail.type || '-'}</Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Buy Date'}>
-            {machineDetail.purchased_date
-              ? dayjs(machineDetail.purchased_date).format('DD-MM-YYYY')
-              : '-'}
+            <b>
+              {machineDetail.purchased_date
+                ? dayjs(machineDetail.purchased_date).format('DD-MM-YYYY')
+                : '-'}
+            </b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Booking Date'}>
-            {bookingDetail.booking_datetime
-              ? dayjs(bookingDetail.booking_datetime).format('DD-MM-YYYY')
-              : '-'}
+            <b>
+              {bookingDetail.booking_datetime
+                ? dayjs(bookingDetail.booking_datetime).format(
+                    'DD-MM-YYYY HH:mm:ss'
+                  )
+                : '-'}
+            </b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Jadwal Service'}>
-            <p>
+            <b>
               {bookingDetail.detail?.schedule_datetime
                 ? dayjs(bookingDetail.detail.schedule_datetime).format(
-                    'DD-MM-YYYY'
+                    'DD-MM-YYYY HH:mm:ss'
                   )
                 : '-'}
-            </p>
-            {!!(
-              bookingDetail.status_label === 'pending' ||
-              bookingDetail.status_label === 'accepted'
-            ) && (
+            </b>
+            {bookingDetail.status_label === 'accepted' && (
               <ModalScheduleForm
                 onSuccess={reftechBooking}
                 serviceId={bookingDetail.id}
@@ -215,23 +261,30 @@ const BookingInformation = ({ bookingDetail, reftechBooking }) => {
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
+          <Form.Item label={'Layanan'}>
+            <b>
+              {bookingDetail.service_type
+                ? serviceTypeKeys[bookingDetail.service_type]
+                : '-'}
+            </b>
+          </Form.Item>
+        </Col>
+        <Col lg={24} xl={12} sm={24} span={24}>
           <Form.Item label={'Upload Foto Customer'}>
-            {bookingDetail.status_photos[bookingDetail.status_label]?.length
-              ? bookingDetail.status_photos[bookingDetail.status_label].map(
-                  (item, index) => (
-                    <Image
-                      style={{
-                        width: '100px',
-                        height: '100px',
-                        objectFit: 'cover',
-                      }}
-                      alt=""
-                      key={index}
-                      className="rounded mr-3"
-                      src={item.image_path_full}
-                    />
-                  )
-                )
+            {bookingDetail.status_photos?.['pending']?.length
+              ? bookingDetail.status_photos['pending'].map((item, index) => (
+                  <Image
+                    style={{
+                      width: '100px',
+                      height: '100px',
+                      objectFit: 'cover',
+                    }}
+                    alt=""
+                    key={index}
+                    className="rounded mr-3"
+                    src={item.image_path_full}
+                  />
+                ))
               : '-'}
           </Form.Item>
         </Col>

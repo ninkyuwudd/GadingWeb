@@ -1,0 +1,57 @@
+import React from 'react';
+
+import { Upload } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
+import { useUploadImage } from 'services/api/image';
+
+const UploadAvatarImage = ({ value, onChange, maxFiles = 5 }) => {
+  const fileList = value || [];
+  const setFileList = onChange;
+
+  const { isPending, mutate: uploadImage } = useUploadImage({
+    onSuccess: (res) => {
+      const newFile = {
+        status: 'done',
+        url: res?.data_body?.image_url,
+        name: res?.data_body?.image_path,
+      };
+      setFileList([...fileList, newFile]);
+    },
+  });
+
+  const onChangeFile = (file) => {
+    if (file.status === 'removed') {
+      const newFileList = fileList.filter((x) => x.uid !== file.uid);
+      setFileList([...newFileList]);
+      return;
+    }
+
+    if (file.size) {
+      const formData = new FormData();
+      formData.append('file', file);
+      uploadImage({ body: formData });
+      return;
+    }
+  };
+
+  return (
+    <Upload
+      accept="image/*"
+      fileList={fileList}
+      listType="picture-card"
+      beforeUpload={() => false}
+      onChange={({ file }) => onChangeFile(file)}
+    >
+      {fileList.length >= maxFiles ? null : isPending ? (
+        'Mengupload...'
+      ) : (
+        <button type="button" style={{ border: 0, background: 'none' }}>
+          <PlusOutlined />
+          <div style={{ marginTop: 8 }}>Upload</div>
+        </button>
+      )}
+    </Upload>
+  );
+};
+
+export default UploadAvatarImage;

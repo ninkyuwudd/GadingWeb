@@ -13,6 +13,24 @@ class Utils {
     return result;
   };
 
+  static textCapitalize = (word) => {
+    let value = word || '';
+    return value
+      .replace(/_/g, ' ')
+      .replace(
+        /(^\w|\s\w)(\S*)/g,
+        (_, m1, m2) => m1.toUpperCase() + m2.toLowerCase()
+      );
+  };
+
+  static parserThousandSeparator(value) {
+    return String(value).replace(/\$\s?|(,*)/g, '');
+  }
+
+  static formatterThousandSeparator(value) {
+    return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
   /**
    * Get first character from first & last sentences of a username
    * @param {String} name - Username

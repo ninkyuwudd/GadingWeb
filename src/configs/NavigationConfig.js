@@ -3,6 +3,8 @@ import {
   ToolOutlined,
   ControlOutlined,
   SettingOutlined,
+  BoxPlotOutlined,
+  ContactsOutlined,
   CustomerServiceOutlined,
 } from '@ant-design/icons';
 
@@ -53,6 +55,22 @@ const navTree = [
     icon: ToolOutlined,
     title: 'pages.technician',
     path: `${APP_PREFIX_PATH}/technician`,
+  },
+  {
+    submenu: [],
+    key: 'customer',
+    breadcrumb: false,
+    icon: ContactsOutlined,
+    title: 'pages.customer',
+    path: `${APP_PREFIX_PATH}/customer`,
+  },
+  {
+    submenu: [],
+    key: 'machine',
+    breadcrumb: false,
+    icon: BoxPlotOutlined,
+    title: 'pages.machine',
+    path: `${APP_PREFIX_PATH}/machine`,
   },
 ];
 

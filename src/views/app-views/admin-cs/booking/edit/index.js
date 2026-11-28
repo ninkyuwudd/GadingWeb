@@ -1,20 +1,23 @@
 import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 
+import _ from 'lodash';
 import i18n from 'lang';
 import dayjs from 'dayjs';
+import { Select } from 'antd';
 import { message } from 'antd';
 import { DatePicker } from 'antd';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import { FORM_RULES } from 'constants/FormRulesConstant';
 import { Col, Row, Form, Card, Input, Button } from 'antd';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
+import { useSearchMachine, useGetMachineDetail } from 'services/api/machine';
 import { useUpdateBooking, useGetBookingDetail } from 'services/api/booking';
-import SelectRegency from 'components/shared-components/Region/SelectRegency';
-import SelectVillage from 'components/shared-components/Region/SelectVillage';
-import SelectProvince from 'components/shared-components/Region/SelectProvince';
-import SelectDistrict from 'components/shared-components/Region/SelectDistrict';
+import SelectRegency from 'components/shared-components/Select/Region/SelectRegency';
+import SelectVillage from 'components/shared-components/Select/Region/SelectVillage';
+import SelectProvince from 'components/shared-components/Select/Region/SelectProvince';
+import SelectDistrict from 'components/shared-components/Select/Region/SelectDistrict';
 import {
   useGetRegencyDetail,
   useGetVillageDetail,
@@ -54,6 +57,31 @@ const BookingEdit = () => {
     [bookingResponse?.data_body?.service]
   );
 
+  //machine
+  const machine_id = Form.useWatch('machine_id', form);
+  const [machineSearchValue, setMachineSearchValue] = useState('');
+  const { data: searchMachineResponse, isFetching: isFetchingSearchMachine } =
+    useSearchMachine({
+      enabled: !!bookingDetail?.customer?.id,
+      params: {
+        size: 99999,
+        user_id: bookingDetail?.customer?.id,
+        search: machineSearchValue || undefined,
+      },
+    });
+  const machineOptions = _.map(
+    searchMachineResponse?.data_body?.machines_paginated?.data,
+    (item) => ({
+      value: item?.id,
+      label: item?.master_machine?.name,
+    })
+  );
+
+  const { data: mechineDetailResponse } = useGetMachineDetail({
+    machine_id,
+  });
+  const machineDetail = mechineDetailResponse?.data_body?.machine ?? {};
+
   useEffect(() => {
     if (bookingDetail.id) {
       form.setFieldsValue({
@@ -65,11 +93,10 @@ const BookingEdit = () => {
           ? dayjs(bookingDetail.detail.schedule_datetime)
           : null,
         machine: {
-          name: bookingDetail.machine?.name,
-          type: bookingDetail.machine?.type,
+          type: machineDetail?.master_machine?.code,
           serial_number: bookingDetail.machine?.serial_number,
           purchased_date: bookingDetail.machine?.purchased_date
-            ? dayjs(bookingDetail.machine?.purchased_date)
+            ? dayjs(machineDetail.machine?.purchased_date)
             : null,
         },
         customer: {
@@ -94,7 +121,12 @@ const BookingEdit = () => {
         },
       });
     }
-  }, [bookingDetail, form]);
+  }, [
+    bookingDetail,
+    form,
+    machineDetail.machine?.purchased_date,
+    machineDetail?.master_machine?.code,
+  ]);
 
   const { mutate: updateBooking, isPending: isPendingUpdateBooking } =
     useUpdateBooking({
@@ -110,12 +142,11 @@ const BookingEdit = () => {
         'YYYY-MM-DD HH:mm:ss'
       ),
       machine: {
-        name: values.machine.name,
-        type: values.machine.type,
+        machine_id: machine_id,
+        // type: values.machine.type,
+        // name: machineDetail?.master_machine?.name,
         serial_number: values.machine.serial_number,
-        purchased_date: dayjs(values.machine.purchased_date).format(
-          'YYYY-MM-DD'
-        ),
+        purchased_date: dayjs(values.purchased_date).format('YYYY-MM-DD'),
       },
       customer: {
         name: values.customer.name,
@@ -147,7 +178,16 @@ const BookingEdit = () => {
       goBack={`${APP_PREFIX_PATH}/admin-cs/booking/${id}`}
     >
       <Card loading={isFetchingBookingDetail}>
-        <Form form={form} layout="vertical" onFinish={onFinish}>
+        <Form
+          initialValues={{
+            machine_id: bookingDetail?.machine?.id,
+            serial_number: machineDetail?.serial_number,
+            purchased_date: dayjs(bookingDetail.machine?.purchased_date),
+          }}
+          form={form}
+          layout="vertical"
+          onFinish={onFinish}
+        >
           <Row gutter={16} align="bottom">
             <Col lg={8} xl={6} sm={12} span={24}>
               <Form.Item name="booking_code" label={'Booking Number'}>
@@ -160,7 +200,7 @@ const BookingEdit = () => {
                 name={['customer', 'name']}
                 rules={FORM_RULES.REQUIRED}
               >
-                <Input placeholder="___" />
+                <Input placeholder="___" disabled />
               </Form.Item>
             </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
@@ -169,7 +209,7 @@ const BookingEdit = () => {
                 rules={FORM_RULES.REQUIRED}
                 name={['customer', 'company_name']}
               >
-                <Input placeholder="___" />
+                <Input placeholder="___" disabled />
               </Form.Item>
             </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
@@ -178,7 +218,7 @@ const BookingEdit = () => {
                 name={['customer', 'email']}
                 rules={[...FORM_RULES.REQUIRED, ...FORM_RULES.EMAIL]}
               >
-                <Input placeholder="___" />
+                <Input placeholder="___" disabled />
               </Form.Item>
             </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
@@ -190,7 +230,7 @@ const BookingEdit = () => {
                 label={'Phone Number'}
                 name={['customer', 'mobile_number']}
               >
-                <Input placeholder="___" />
+                <Input placeholder="___" disabled />
               </Form.Item>
             </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
@@ -207,6 +247,7 @@ const BookingEdit = () => {
                       ['customer', 'address_village_id'],
                     ])
                   }
+                  disabled
                 />
               </Form.Item>
             </Col>
@@ -224,6 +265,7 @@ const BookingEdit = () => {
                     ])
                   }
                   provinceCode={customer?.address_province_id}
+                  disabled
                 />
               </Form.Item>
             </Col>
@@ -238,6 +280,7 @@ const BookingEdit = () => {
                     form.resetFields([['customer', 'address_village_id']])
                   }
                   regencyCode={customer?.address_city_id}
+                  disabled
                 />
               </Form.Item>
             </Col>
@@ -247,7 +290,16 @@ const BookingEdit = () => {
                 rules={FORM_RULES.REQUIRED}
                 name={['customer', 'address_village_id']}
               >
-                <SelectVillage districtCode={customer?.address_district_id} />
+                <SelectVillage
+                  onChange={(_, opt) =>
+                    form.setFieldValue(
+                      ['customer', 'address_postal_code'],
+                      opt?.data?.postalCode
+                    )
+                  }
+                  districtCode={customer?.address_district_id}
+                  disabled
+                />
               </Form.Item>
             </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
@@ -256,7 +308,7 @@ const BookingEdit = () => {
                 rules={FORM_RULES.REQUIRED}
                 name={['customer', 'address_postal_code']}
               >
-                <Input placeholder="___" />
+                <Input placeholder="___" disabled />
               </Form.Item>
             </Col>
             <Col span={24}>
@@ -265,16 +317,33 @@ const BookingEdit = () => {
                 rules={FORM_RULES.REQUIRED}
                 name={['customer', 'address_detail']}
               >
-                <Input.TextArea placeholder="___" />
+                <Input.TextArea placeholder="___" disabled />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item
+                name="machine_id"
+                label={'Cari Tipe Mesin'}
+                rules={FORM_RULES.REQUIRED}
+              >
+                <Select
+                  filterOption={false}
+                  placeholder={'Pilih'}
+                  options={machineOptions}
+                  onSearch={setMachineSearchValue}
+                  loading={isFetchingSearchMachine}
+                  showSearch
+                />
               </Form.Item>
             </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
-              <Form.Item
-                label={'Machine Name'}
-                name={['machine', 'name']}
-                rules={FORM_RULES.REQUIRED}
-              >
-                <Input placeholder="___" />
+              <Form.Item label={'Machine Name'}>
+                <b>{machineDetail?.master_machine?.name || '-'}</b>
+              </Form.Item>
+            </Col>
+            <Col lg={8} xl={6} sm={12} span={24}>
+              <Form.Item label={'Machine Code'}>
+                <b>{machineDetail?.master_machine?.code || '-'}</b>
               </Form.Item>
             </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
@@ -286,22 +355,13 @@ const BookingEdit = () => {
                 <Input placeholder="___" />
               </Form.Item>
             </Col>
-            <Col lg={8} xl={6} sm={12} span={24} name={['machine', 'type']}>
-              <Form.Item
-                label={'Type'}
-                name={['machine', 'type']}
-                rules={FORM_RULES.REQUIRED}
-              >
-                <Input placeholder="___" />
-              </Form.Item>
-            </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
               <Form.Item
                 label={'Buy Date'}
+                name={'purchased_date'}
                 rules={FORM_RULES.REQUIRED}
-                name={['machine', 'purchased_date']}
               >
-                <DatePicker className="w-100" format="DD-MM-YYYY" />
+                <DatePicker className="w-100" format="YYYY-MM-DD" />
               </Form.Item>
             </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
@@ -310,7 +370,12 @@ const BookingEdit = () => {
                 label={'Booking Date'}
                 rules={FORM_RULES.REQUIRED}
               >
-                <DatePicker className="w-100" format="DD-MM-YYYY" disabled />
+                <DatePicker
+                  className="w-100"
+                  format="DD-MM-YYYY HH:mm"
+                  showTime={{ defaultValue: dayjs('00:00:00', 'HH:mm') }}
+                  disabled
+                />
               </Form.Item>
             </Col>
             <Col lg={8} xl={6} sm={12} span={24}>
@@ -319,7 +384,11 @@ const BookingEdit = () => {
                 name="schedule_datetime"
                 rules={FORM_RULES.REQUIRED}
               >
-                <DatePicker className="w-100" format="DD-MM-YYYY" />
+                <DatePicker
+                  className="w-100"
+                  format="DD-MM-YYYY HH:mm"
+                  showTime={{ defaultValue: dayjs('00:00:00', 'HH:mm') }}
+                />
               </Form.Item>
             </Col>
           </Row>

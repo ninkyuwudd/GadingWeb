@@ -7,6 +7,8 @@ import {
 export const APP_NAME = 'Gading Murni';
 // eslint-disable-next-line no-undef
 export const API_BASE_URL = process.env.REACT_APP_API_URL;
+// eslint-disable-next-line no-undef
+export const GOOGLE_MAPS_API_KEY = process.env.REACT_APP_GOOGLE_MAPS_API_KEY;
 export const APP_PREFIX_PATH = '/app';
 export const AUTH_PREFIX_PATH = '/auth';
 export const REDIRECT_URL_KEY = 'redirect';

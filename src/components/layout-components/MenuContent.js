@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 
+import _ from 'lodash';
 import utils from 'utils';
 import { Menu, Grid } from 'antd';
 import navigationConfig from 'configs/NavigationConfig';
@@ -50,6 +51,27 @@ const MenuItem = ({ icon, path, title }) => {
   );
 };
 
+const getUserAccessMenu = ({ menuItems, accessMenus }) => {
+  const findChildren = (menus) => {
+    let children = [];
+    _.forEach(menus, (item) => {
+      if (item.children) {
+        const newChildren = findChildren(item.children);
+        if (newChildren.length) {
+          children.push({ ...item, children: findChildren(item.children) });
+        }
+      } else {
+        let findMenu = _.find(accessMenus, (x) => x.name === item.key);
+        if (findMenu) children.push(item);
+      }
+    });
+    return children;
+  };
+
+  const newMenuItems = findChildren(menuItems);
+  return newMenuItems;
+};
+
 const getSideNavMenuItem = (navItem) =>
   navItem.map((nav) => {
     return {
@@ -89,10 +111,18 @@ const SideNavContent = (props) => {
 
   const menuItems = useMemo(() => getSideNavMenuItem(navigationConfig), []);
 
+  const user = useSelector((state) => state?.auth?.user);
+  const accessMenus = (user?.roles?.[0] || user?.role)?.access_menus;
+
+  const newMenuItems = useMemo(
+    () => getUserAccessMenu({ menuItems, accessMenus }),
+    [accessMenus, menuItems]
+  );
+
   return (
     <Menu
       mode="inline"
-      items={menuItems}
+      items={newMenuItems}
       defaultSelectedKeys={[routeInfo?.key]}
       style={{ height: '100%', borderInlineEnd: 0 }}
       defaultOpenKeys={setDefaultOpen(routeInfo?.key)}
@@ -107,10 +137,18 @@ const TopNavContent = () => {
 
   const menuItems = useMemo(() => getTopNavMenuItem(navigationConfig), []);
 
+  const user = useSelector((state) => state?.auth?.user);
+  const accessMenus = (user?.roles?.[0] || user?.role)?.access_menus;
+
+  const newMenuItems = useMemo(
+    () => getUserAccessMenu({ menuItems, accessMenus }),
+    [accessMenus, menuItems]
+  );
+
   return (
     <Menu
       mode="horizontal"
-      items={menuItems}
+      items={newMenuItems}
       style={{ backgroundColor: topNavColor }}
     />
   );

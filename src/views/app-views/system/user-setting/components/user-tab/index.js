@@ -1,7 +1,189 @@
 import React from 'react';
 
+import dayjs from 'dayjs';
+import { useGetUser } from 'services/api/user';
+import { PlusCircleOutlined } from '@ant-design/icons';
+import { usePagination } from 'utils/hooks/usePaginaton';
+import { useGetTableData } from 'utils/hooks/useGetTableData';
+import { Col, Row, Form, Table, Input, Button, Select } from 'antd';
+import SelectRole from 'components/shared-components/Select/SelectRole';
+import { useSelectedDisclosure } from 'utils/hooks/useSelectedDisclosure';
+import SelectBranch from 'components/shared-components/Select/SelectBranch';
+
+import ModalForm from './components/ModalForm';
+
 const UserTab = () => {
-  return <div>Coming Soon</div>;
+  const [form] = Form.useForm();
+
+  const keyword = Form.useWatch('keyword', form);
+  const branch_id = Form.useWatch('branch_id', form);
+  const role_id = Form.useWatch('role_id', form);
+  const is_active = Form.useWatch('is_active', form);
+
+  const { open, onOpen, onClose, selected, isEditing, onSelected } =
+    useSelectedDisclosure();
+
+  const {
+    page,
+    offset,
+    pageSize,
+    onPaginationChange,
+    onResetPaginationChange,
+  } = usePagination();
+
+  const filterParams = {
+    page,
+    size: pageSize,
+    is_active: is_active,
+    keyword: keyword || undefined,
+    role_id: role_id || undefined,
+    branch_id: branch_id || undefined,
+  };
+
+  const { data, refetch, isFetching } = useGetUser({
+    params: filterParams,
+  });
+
+  const { rows, total } = useGetTableData({
+    offset,
+    data: data?.data_body?.users_paginated?.data,
+    total: data?.data_body?.users_paginated?.total,
+  });
+
+  const userTypeKey = {
+    ADMIN: 'Admin',
+    TECH: 'Teknisi',
+    CUSTOMER: 'Pelanggan',
+    SUPER_ADMIN: 'Super Admin',
+    HEAD_TECH: 'Kepala Teknisi',
+  };
+
+  const columns = [
+    {
+      title: 'No.',
+      dataIndex: 'number',
+    },
+    {
+      title: 'NAMA',
+      dataIndex: 'name',
+    },
+    {
+      title: 'EMAIL',
+      dataIndex: 'email',
+    },
+    {
+      title: 'NO. HP',
+      dataIndex: 'mobile_number',
+    },
+    {
+      dataIndex: 'type',
+      title: 'TIPE PENGGUNA',
+      render: (value) => userTypeKey[value],
+    },
+    {
+      title: 'ROLE',
+      dataIndex: 'roles',
+      render: (roles) => roles?.[0]?.name_alias,
+    },
+    {
+      title: 'CABANG',
+      dataIndex: 'branches',
+      render: (branches) =>
+        !!branches.length > 0 &&
+        branches.map((branch) => <div key={branch.id}>{branch.name} </div>),
+    },
+    {
+      title: 'STATUS',
+      dataIndex: 'is_active',
+      render: (value) => (value ? 'Aktif' : 'Nonaktif'),
+    },
+    {
+      title: 'TGL. DIUBAH',
+      dataIndex: 'updated_at',
+      render: (value) => !!value && dayjs(value).format('DD-MM-YYYY'),
+    },
+    {
+      title: 'AKSI',
+      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
+    },
+  ];
+
+  return (
+    <div>
+      <Form
+        form={form}
+        layout="vertical"
+        onValuesChange={onResetPaginationChange}
+      >
+        <Row gutter={8} className="align-items-center">
+          <Col xl={6} sm={24} md={12} span={24}>
+            <Form.Item name="keyword" label="Nama Pengguna">
+              <Input.Search placeholder="Masukan Pencarian" />
+            </Form.Item>
+          </Col>
+          <Col xl={6} sm={24} md={12} span={24}>
+            <Form.Item label="Cabang" name="branch_id">
+              <SelectBranch allowClear />
+            </Form.Item>
+          </Col>
+          <Col xl={6} sm={24} md={12} span={24}>
+            <Form.Item label="Role" name="role_id">
+              <SelectRole allowClear />
+            </Form.Item>
+          </Col>
+          <Col xl={6} sm={24} md={12} span={24}>
+            <Form.Item label="Status" name="is_active">
+              <Select
+                options={[
+                  { value: 1, label: 'Aktif' },
+                  { value: 0, label: 'Nonaktif' },
+                ]}
+                placeholder="pilih"
+                allowClear
+              />
+            </Form.Item>
+          </Col>
+          <Col
+            xl={24}
+            lg={24}
+            xs={24}
+            md={24}
+            span={24}
+            style={{ textAlignLast: 'end' }}
+          >
+            <Button
+              type="primary"
+              onClick={onOpen}
+              icon={<PlusCircleOutlined />}
+            >
+              Tambah
+            </Button>
+          </Col>
+        </Row>
+      </Form>
+      <Table
+        pagination={{
+          total,
+          pageSize,
+          current: page,
+          hideOnSinglePage: true,
+          showSizeChanger: false,
+          onChange: onPaginationChange,
+        }}
+        rowKey="key"
+        columns={columns}
+        dataSource={rows}
+        loading={isFetching}
+      />
+      <ModalForm
+        open={open}
+        onClose={onClose}
+        onSuccess={refetch}
+        selected={selected}
+        isEditing={isEditing}
+      />
+    </div>
+  );
 };
 
 export default UserTab;

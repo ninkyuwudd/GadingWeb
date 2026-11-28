@@ -15,12 +15,20 @@ export const publicRoutes = [
       () => import('views/auth-views/request-reset-password')
     ),
   },
+  {
+    key: 'reset-password',
+    path: `${AUTH_PREFIX_PATH}/reset-password/:email`,
+    component: React.lazy(() => import('views/auth-views/reset-password')),
+  },
 ];
 
 export const protectedRoutes = [
   {
     key: 'dashboard',
     path: `${APP_PREFIX_PATH}/dashboard`,
+    meta: {
+      showAccess: true,
+    },
     component: React.lazy(() => import('views/app-views/dashboard')),
   },
   {
@@ -65,8 +73,58 @@ export const protectedRoutes = [
     component: React.lazy(() => import('views/app-views/head-technician')),
   },
   {
+    key: 'headTechnician-booking-view',
+    path: `${APP_PREFIX_PATH}/head-technician/booking/:id`,
+    component: React.lazy(
+      () => import('views/app-views/head-technician/booking/view')
+    ),
+  },
+  {
     key: 'technician',
     path: `${APP_PREFIX_PATH}/technician`,
     component: React.lazy(() => import('views/app-views/technician')),
+  },
+  {
+    key: 'technician-booking-view',
+    path: `${APP_PREFIX_PATH}/technician/booking/:id`,
+    component: React.lazy(
+      () => import('views/app-views/technician/booking/view')
+    ),
+  },
+  {
+    key: 'customer',
+    path: `${APP_PREFIX_PATH}/customer`,
+    component: React.lazy(() => import('views/app-views/customer')),
+  },
+  {
+    key: 'customer-add',
+    path: `${APP_PREFIX_PATH}/customer/add`,
+    component: React.lazy(() => import('views/app-views/customer/view/add')),
+  },
+  {
+    key: 'machine',
+    path: `${APP_PREFIX_PATH}/machine`,
+    component: React.lazy(() => import('views/app-views/machine')),
+  },
+  {
+    key: 'customer-view',
+    path: `${APP_PREFIX_PATH}/customer/:id`,
+    component: React.lazy(() => import('views/app-views/customer/view')),
+  },
+  {
+    key: 'profile',
+    path: `${APP_PREFIX_PATH}/profile`,
+    meta: {
+      showAccess: true,
+    },
+    component: React.lazy(() => import('views/app-views/profile')),
+  },
+  {
+    key: 'notification',
+    meta: {
+      showAccess: true,
+    },
+    path: `${APP_PREFIX_PATH}/notification`,
+    component: React.lazy(() => import('views/app-views/notification')),
   },
 ];

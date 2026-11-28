@@ -1,4 +1,4 @@
 {
-  "*.{js, jsx,ts,tsx}": ["pnpm lint:fix"],
-  "*.{json,js,ts,jsx,tsx,html}": ["pnpm format"]
+  "*.{js, jsx,ts,tsx}": ["npm run lint:fix --"],
+  "*.{json,js,ts,jsx,tsx,html}": ["npm run format --"]
 }

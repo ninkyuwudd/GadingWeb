@@ -26,19 +26,19 @@ const BookingAdd = () => {
 
   const { data: searchUserResponse, isFetching: isFetchingSearchCustomer } =
     useSearchUser({
-      enabled: !!customerSearchValue,
       params: {
         type: 'CUSTOMER',
-        keyword: customerSearchValue,
+        keyword: customerSearchValue || undefined,
       },
     });
 
   const { data: searchMachineResponse, isFetching: isFetchingSearchMachine } =
     useSearchMachine({
-      enabled: !!machineSearchValue && !!user_customer_id,
+      enabled: !!user_customer_id,
       params: {
+        size: 99999,
         user_id: user_customer_id,
-        keyword: machineSearchValue,
+        search: machineSearchValue || undefined,
       },
     });
 
@@ -51,10 +51,10 @@ const BookingAdd = () => {
   );
 
   const machineOptions = _.map(
-    searchMachineResponse?.data_body?.machines,
+    searchMachineResponse?.data_body?.machines_paginated?.data,
     (item) => ({
-      value: item.id,
-      label: item.name,
+      value: item?.id,
+      label: item?.master_machine?.name,
     })
   );
 
@@ -80,6 +80,7 @@ const BookingAdd = () => {
   const onFinish = (values) => {
     const body = {
       problem: values.problem,
+      service_type: values.services,
       machine_id: values.machine_id,
       user_customer_id: values.user_customer_id,
       booking_time: dayjs(values.booking_time).format('HH:mm:ss'),
@@ -98,7 +99,12 @@ const BookingAdd = () => {
       goBack={`${APP_PREFIX_PATH}/admin-cs`}
     >
       <Card>
-        <Form form={form} layout="vertical" onFinish={onFinish}>
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={onFinish}
+          initialValues={{ services: 'SERVICES' }}
+        >
           <Form.Item
             name="user_customer_id"
             rules={FORM_RULES.REQUIRED}
@@ -200,17 +206,17 @@ const BookingAdd = () => {
               </Col>
               <Col lg={8} xl={6} sm={12} span={24}>
                 <Form.Item label={'Machine Name'}>
-                  {machineDetail.name || '-'}
+                  {machineDetail?.master_machine?.name || '-'}
+                </Form.Item>
+              </Col>
+              <Col lg={8} xl={6} sm={12} span={24}>
+                <Form.Item label={'Machine Code'}>
+                  {machineDetail?.master_machine?.code || '-'}
                 </Form.Item>
               </Col>
               <Col lg={8} xl={6} sm={12} span={24}>
                 <Form.Item label={'Serial Name'}>
-                  {machineDetail.name || '-'}
-                </Form.Item>
-              </Col>
-              <Col lg={8} xl={6} sm={12} span={24}>
-                <Form.Item label={'Machine Type'}>
-                  {machineDetail.type || '-'}
+                  {machineDetail.serial_number || '-'}
                 </Form.Item>
               </Col>
               <Col lg={8} xl={6} sm={12} span={24}>
@@ -222,12 +228,12 @@ const BookingAdd = () => {
               </Col>
             </Row>
           </Spin>
-          <h4 className="text-primary">Service Schedule</h4>
+          <h4 className="text-primary">Booking Schedule</h4>
           <Row gutter={16} align="bottom">
             <Col lg={8} xl={6} sm={12} span={24}>
               <Form.Item
                 name="booking_date"
-                label={'Tgl. Service'}
+                label={'Tgl. Booking'}
                 rules={FORM_RULES.REQUIRED}
               >
                 <DatePicker className="w-100" />
@@ -236,19 +242,45 @@ const BookingAdd = () => {
             <Col lg={8} xl={6} sm={12} span={24}>
               <Form.Item
                 name="booking_time"
-                label={'Waktu Service'}
+                label={'Waktu Booking'}
                 rules={FORM_RULES.REQUIRED}
               >
-                <DatePicker.TimePicker className="w-100" />
+                <DatePicker.TimePicker
+                  format="HH:mm"
+                  className="w-100"
+                  showTime={{ defaultValue: dayjs('00:00:00', 'HH:mm') }}
+                />
+              </Form.Item>
+            </Col>
+            <Col lg={8} xl={6} sm={12} span={24}>
+              <Form.Item
+                name="services"
+                label={'Layanan'}
+                rules={FORM_RULES.REQUIRED}
+              >
+                <Select
+                  options={[
+                    { value: 'SERVICES', label: 'SERVICES' },
+                    { value: 'NEW_INSTALL', label: 'NEW INSTALL' },
+                  ]}
+                  placeholder={'Pilih'}
+                  allowClear
+                />
               </Form.Item>
             </Col>
             <Col span={24}>
-              <Form.Item
-                name="problem"
-                label={'Problem'}
-                rules={FORM_RULES.REQUIRED}
-              >
-                <Input.TextArea placeholder="Masukan keterangan" />
+              <Form.Item noStyle shouldUpdate>
+                {({ getFieldValue }) =>
+                  getFieldValue('services') === 'SERVICES' && (
+                    <Form.Item
+                      name="problem"
+                      label={'Problem'}
+                      rules={FORM_RULES.REQUIRED}
+                    >
+                      <Input.TextArea placeholder="Masukan keterangan" />
+                    </Form.Item>
+                  )
+                }
               </Form.Item>
             </Col>
           </Row>

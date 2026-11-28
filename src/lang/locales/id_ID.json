@@ -13,7 +13,16 @@
     "adminCs.booking.view": "Detail Booking",
     "adminCs.booking.edit": "Edit Booking",
     "headTechnician": "Head Technician",
-    "technician": "Technician"
+    "headTechnician.booking": "Booking",
+    "headTechnician.booking.view": "Detail Booking",
+    "technician": "Technician",
+    "technician.booking": "Booking",
+    "technician.booking.view": "Detail Booking",
+    "customer": "Customer",
+    "customer.view": "Detail Customer",
+    "profile": "Profile",
+    "machine": "Mesin",
+    "notification": "Notifikasi"
   },
   "formRules": {
     "required": "Harus diisi terlebih dahulu!",
@@ -22,7 +31,7 @@
     "maxLetter": "Harus diisi dengan maksimal {{min}} huruf!",
     "minMaxLetter": "Harus diisi dengan {{minMax}} huruf!",
     "minNumber": "Harus diisi dengan minimal {{min}} angka!",
-    "maxNumber": "Harus diisi dengan maksimal {{min}} angka!",
+    "maxNumber": "Harus diisi dengan maksimal {{max}} angka!",
     "minMaxNumber": "Harus diisi dengan {{minMax}} angka!",
     "passwordPattern": "Harus terdapat 1 huruf besar (A-Z), 1 angka, dan 1 spesial karakter!",
     "mobilePhoneValidator": "Harus diawali dengan 08"
@@ -145,6 +154,261 @@
         },
         "accessRight": {
           "label": "Hak Akses"
+        }
+      }
+    }
+  },
+  "adminCs": {
+    "list": {
+      "filter": {
+        "form": {
+          "bookingNumber": {
+            "label": "Booking Number",
+            "placeholder": "Masukan booking number"
+          },
+          "customerName": {
+            "label": "Nama Customer",
+            "placeholder": "Masukan nama customer"
+          },
+          "technicianName": {
+            "label": "Nama Teknisi",
+            "placeholder": "Masukan nama teknisi"
+          },
+          "status": {
+            "label": "Status",
+            "placeholder": "Pilih"
+          },
+          "dateRange": {
+            "label": "Tgl. Perbaikan"
+          }
+        },
+        "action": {
+          "createButton": {
+            "label": "Buat Booking"
+          }
+        }
+      },
+      "table": {
+        "columns": {
+          "no": "NO",
+          "bookingNumber": "BOOKING NUMBER",
+          "createdDate": "CREATED DATE",
+          "customer": "CUSTOMER",
+          "companyName": "Nama Perusahaan",
+          "technician": "TEKNISI",
+          "serviceDate": "JADWAL PERBAIKAN",
+          "machine": "NAMA MESIN",
+          "orderStatus": "ORDER STATUS",
+          "action": "AKSI"
+        },
+        "action": {
+          "viewButton": {
+            "label": "Lihat"
+          }
+        }
+      }
+    }
+  },
+  "headTechnician": {
+    "list": {
+      "filter": {
+        "form": {
+          "bookingNumber": {
+            "label": "Booking Number",
+            "placeholder": "Masukan booking number"
+          },
+          "customerName": {
+            "label": "Nama Customer",
+            "placeholder": "Masukan nama customer"
+          },
+          "technicianName": {
+            "label": "Nama Teknisi",
+            "placeholder": "Masukan nama teknisi"
+          },
+          "status": {
+            "label": "Status",
+            "placeholder": "Pilih"
+          },
+          "dateRange": {
+            "label": "Tgl. Perbaikan"
+          }
+        },
+        "action": {
+          "createButton": {
+            "label": "Buat Booking"
+          }
+        }
+      },
+      "table": {
+        "columns": {
+          "no": "NO",
+          "bookingNumber": "BOOKING NUMBER",
+          "createdDate": "CREATED DATE",
+          "customer": "CUSTOMER",
+          "technician": "TEKNISI",
+          "serviceDate": "JADWAL PERBAIKAN",
+          "machine": "NAMA MESIN",
+          "orderStatus": "ORDER STATUS",
+          "action": "AKSI"
+        },
+        "action": {
+          "viewButton": {
+            "label": "Lihat"
+          }
+        }
+      }
+    }
+  },
+  "technician": {
+    "list": {
+      "filter": {
+        "form": {
+          "bookingNumber": {
+            "label": "Booking Number",
+            "placeholder": "Masukan booking number"
+          },
+          "customerName": {
+            "label": "Nama Customer",
+            "placeholder": "Masukan nama customer"
+          },
+          "technicianName": {
+            "label": "Nama Teknisi",
+            "placeholder": "Masukan nama teknisi"
+          },
+          "status": {
+            "label": "Status",
+            "placeholder": "Pilih"
+          },
+          "dateRange": {
+            "label": "Tgl. Perbaikan"
+          }
+        },
+        "action": {
+          "createButton": {
+            "label": "Buat Booking"
+          }
+        }
+      },
+      "table": {
+        "columns": {
+          "no": "NO",
+          "bookingNumber": "BOOKING NUMBER",
+          "createdDate": "CREATED DATE",
+          "customer": "CUSTOMER",
+          "technician": "TEKNISI",
+          "serviceDate": "JADWAL PERBAIKAN",
+          "machine": "NAMA MESIN",
+          "orderStatus": "ORDER STATUS",
+          "action": "AKSI"
+        },
+        "action": {
+          "viewButton": {
+            "label": "Lihat"
+          }
+        }
+      }
+    }
+  },
+  "machine": {
+    "tabs": {
+      "title": "Jenis Mesin",
+      "list": {
+        "filter": {
+          "form": {
+            "bookingNumber": {
+              "label": "Booking Number",
+              "placeholder": "Masukan booking number"
+            },
+            "customerName": {
+              "label": "Nama Customer",
+              "placeholder": "Masukan nama customer"
+            },
+            "technicianName": {
+              "label": "Nama Teknisi",
+              "placeholder": "Masukan nama teknisi"
+            },
+            "status": {
+              "label": "Status",
+              "placeholder": "Pilih"
+            },
+            "dateRange": {
+              "label": "Tgl. Perbaikan"
+            }
+          },
+          "action": {
+            "createButton": {
+              "label": "Buat Booking"
+            }
+          }
+        },
+        "table": {
+          "columns": {
+            "no": "NO",
+            "bookingNumber": "BOOKING NUMBER",
+            "createdDate": "CREATED DATE",
+            "customer": "CUSTOMER",
+            "technician": "TEKNISI",
+            "serviceDate": "JADWAL PERBAIKAN",
+            "machine": "NAMA MESIN",
+            "orderStatus": "ORDER STATUS",
+            "action": "AKSI"
+          },
+          "action": {
+            "viewButton": {
+              "label": "Lihat"
+            }
+          }
+        }
+      }
+    },
+    "tabs2": {
+      "title": "Kategori Mesin",
+      "list": {
+        "filter": {
+          "form": {
+            "bookingNumber": {
+              "label": "Booking Number",
+              "placeholder": "Masukan booking number"
+            },
+            "customerName": {
+              "label": "Nama Customer",
+              "placeholder": "Masukan nama customer"
+            },
+            "technicianName": {
+              "label": "Nama Teknisi",
+              "placeholder": "Masukan nama teknisi"
+            },
+            "status": {
+              "label": "Status",
+              "placeholder": "Pilih"
+            },
+            "dateRange": {
+              "label": "Tgl. Perbaikan"
+            }
+          },
+          "action": {
+            "createButton": {
+              "label": "Buat Booking"
+            }
+          }
+        },
+        "table": {
+          "columns": {
+            "no": "NO",
+            "bookingNumber": "BOOKING NUMBER",
+            "createdDate": "CREATED DATE",
+            "customer": "CUSTOMER",
+            "technician": "TEKNISI",
+            "serviceDate": "JADWAL PERBAIKAN",
+            "machine": "NAMA MESIN",
+            "orderStatus": "ORDER STATUS",
+            "action": "AKSI"
+          },
+          "action": {
+            "viewButton": {
+              "label": "Lihat"
+            }
+          }
         }
       }
     }

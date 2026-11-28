@@ -17,11 +17,6 @@ const backgroundStyle = {
   backgroundRepeat: 'no-repeat',
 };
 
-const initialCredential = {
-  password: 'password',
-  username: 'admin@gadingmurni.tech',
-};
-
 const Login = () => {
   const { t } = i18n;
   const dispatch = useDispatch();
@@ -58,7 +53,6 @@ const Login = () => {
                       layout="vertical"
                       name="login-form"
                       onFinish={onLogin}
-                      initialValues={initialCredential}
                     >
                       <Form.Item
                         name="username"

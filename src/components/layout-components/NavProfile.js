@@ -1,11 +1,13 @@
 import React from 'react';
-import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 
 import styled from '@emotion/styled';
 import { Avatar, Dropdown } from 'antd';
 import { onLogout } from 'store/slices/authSlice';
-import { LogoutOutlined } from '@ant-design/icons';
+import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import Flex from 'components/shared-components/Flex';
+import { UserOutlined, LogoutOutlined } from '@ant-design/icons';
 import {
   SPACER,
   FONT_SIZES,
@@ -65,8 +67,35 @@ const MenuItemSignOut = (props) => {
     </div>
   );
 };
+const MenuProfile = (props) => {
+  const navigate = useNavigate();
+  // const dispatch = useDispatch();
+
+  // const handleSignOut = () => {
+  //   dispatch(onLogout());
+  // };
+
+  return (
+    <div
+      onClick={() => {
+        navigate(`${APP_PREFIX_PATH}/profile`);
+      }}
+    >
+      <Flex gap={SPACER[2]} alignItems="center">
+        <Icon>
+          <UserOutlined />
+        </Icon>
+        <span>{props.label}</span>
+      </Flex>
+    </div>
+  );
+};
 
 const items = [
+  {
+    key: 'Profile',
+    label: <MenuProfile label="Profile" />,
+  },
   {
     key: 'Sign Out',
     label: <MenuItemSignOut label="Sign Out" />,
@@ -74,14 +103,17 @@ const items = [
 ];
 
 export const NavProfile = ({ mode }) => {
+  const user = useSelector((state) => state.auth?.user);
   return (
     <Dropdown menu={{ items }} trigger={['click']} placement="bottomRight">
       <NavItem mode={mode}>
         <Profile>
-          <Avatar src="/img/avatars/thumb-1.jpg" />
+          <Avatar
+            src={user?.profile?.image_path_full || '/img/avatars/profile.jpeg'}
+          />
           <UserInfo className="profile-text">
-            <Name>Charlie Howard</Name>
-            <Title>Frontend Developer</Title>
+            <Name>{user?.name}</Name>
+            <Title>{user?.roles?.[0].name_alias}</Title>
           </UserInfo>
         </Profile>
       </NavItem>

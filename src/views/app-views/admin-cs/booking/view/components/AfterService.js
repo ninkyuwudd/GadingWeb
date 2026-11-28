@@ -1,15 +1,21 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NumericFormat } from 'react-number-format';
 
 import _ from 'lodash';
-import dayjs from 'dayjs';
-import { faker } from '@faker-js/faker';
+import Utils from 'utils';
+import { Image, Select, message } from 'antd';
+import { FORM_RULES } from 'constants/FormRulesConstant';
 import { useSelectedDisclosure } from 'utils/hooks/useSelectedDisclosure';
+import UploadAvatarImage from 'components/shared-components/UploadAvatarImage';
 import {
   FormOutlined,
   DeleteOutlined,
   PlusCircleOutlined,
 } from '@ant-design/icons';
+import {
+  useAddBookingItemList,
+  useAddWaitingCustomerApproval,
+} from 'services/api/booking';
 import {
   Row,
   Col,
@@ -18,28 +24,98 @@ import {
   Input,
   Space,
   Table,
-  Select,
   Button,
   InputNumber,
 } from 'antd';
 
-const rows = Array.from({ length: 2 }, (_, index) => ({
-  id: faker.string.uuid(),
-  number: index + 1,
-  amount: faker.number.octal(),
-  name: faker.commerce.product(),
-  price: faker.number.int({ min: 10000, max: 1000000 }),
-  sub_total: faker.number.int({ min: 10000, max: 1000000 }),
-}));
+const ModalFormTable = ({
+  open,
+  onClose,
+  selected,
+  onSuccess,
+  serviceId,
+  itemList = [],
+}) => {
+  const [form] = Form.useForm();
+  const cost = Form.useWatch('cost', form) || 0;
+  const amount = Form.useWatch('amount', form) || 0;
+  const total = cost * amount;
 
-const ModalFormTable = ({ open, onClose }) => {
+  const { isPending, mutate: addBookingItemList } = useAddBookingItemList({
+    onSuccess: () => {
+      message.success('Simpan data berhasil');
+      onSuccess();
+    },
+  });
+
+  useEffect(() => {
+    if (open) {
+      form.setFieldsValue({ ...selected });
+    } else {
+      form.resetFields();
+    }
+  }, [form, open, selected]);
+
+  const onFinish = (values) => {
+    const body = {
+      list: [],
+      service_cost: 0,
+    };
+
+    if (selected.id) {
+      body.list = [
+        ...itemList.map((item) => {
+          if (selected.id === item.id) {
+            return {
+              cost: values.cost,
+              type: values.type,
+              amount: values.amount,
+              sparepart_name: values.sparepart_name,
+            };
+          } else {
+            return {
+              cost: item.cost,
+              type: item.type,
+              amount: item.amount,
+              sparepart_name: item.sparepart_name,
+            };
+          }
+        }),
+      ];
+    } else {
+      body.list = [
+        ...itemList.map((item) => ({
+          cost: item.cost,
+          type: item.type,
+          amount: item.amount,
+          sparepart_name: item.sparepart_name,
+        })),
+        {
+          cost: values.cost,
+          type: values.type,
+          amount: values.amount,
+          sparepart_name: values.sparepart_name,
+        },
+      ];
+    }
+
+    body.service_cost = _.sumBy(body.list, (x) => x.cost * x.amount);
+    addBookingItemList({ body, service_id: serviceId });
+  };
+
   return (
     <Modal
       footer={[
         <Button key="back" onClick={onClose}>
           {'Kembali'}
         </Button>,
-        <Button key="save" type="primary">
+        <Button
+          key="save"
+          type="primary"
+          form="formTable"
+          htmlType="submit"
+          loading={isPending}
+        >
           {'Simpan'}
         </Button>,
       ]}
@@ -47,33 +123,61 @@ const ModalFormTable = ({ open, onClose }) => {
       onCancel={onClose}
       title={<h4 className="text-primary">{'Biaya Separepart Service'}</h4>}
     >
-      <Form layout="vertical">
+      <Form form={form} id="formTable" layout="vertical" onFinish={onFinish}>
         <Row gutter={16} align="bottom">
           <Col span={24}>
-            <Form.Item label={'Jenis Biaya'}>
-              <Select placeholder="Pilih" />
+            <Form.Item
+              name="type"
+              label={'Jenis Biaya'}
+              rules={FORM_RULES.REQUIRED}
+            >
+              <Select
+                options={[
+                  { label: 'Sparepart', value: 'sparepart' },
+                  { label: 'Service', value: 'service' },
+                ]}
+                placeholder="Pilih"
+              />
             </Form.Item>
           </Col>
           <Col span={24}>
-            <Form.Item label={'Nama'}>
+            <Form.Item
+              label={'Nama'}
+              name="sparepart_name"
+              rules={FORM_RULES.REQUIRED}
+            >
               <Input placeholder="Masukan nama" />
             </Form.Item>
           </Col>
           <Col sm={12} span={24}>
-            <Form.Item label={'Harga'}>
-              <InputNumber className="w-100" placeholder="Masukan harga" />
+            <Form.Item name="cost" label={'Harga'} rules={FORM_RULES.REQUIRED}>
+              <InputNumber
+                className="w-100"
+                placeholder="Masukan harga"
+                parser={Utils.parserThousandSeparator}
+                formatter={Utils.formatterThousandSeparator}
+              />
             </Form.Item>
           </Col>
           <Col sm={12} span={24}>
-            <Form.Item label={'Jumlah'}>
-              <InputNumber className="w-100" placeholder="Masukan jumlah" />
+            <Form.Item
+              name="amount"
+              label={'Jumlah'}
+              rules={FORM_RULES.REQUIRED}
+            >
+              <InputNumber
+                className="w-100"
+                placeholder="Masukan jumlah"
+                parser={Utils.parserThousandSeparator}
+                formatter={Utils.formatterThousandSeparator}
+              />
             </Form.Item>
           </Col>
           <Col span={24}>
             <Form.Item label={'Total'}>
               <h4 className="text-primary">
                 <NumericFormat
-                  value={100000}
+                  value={total}
                   displayType="text"
                   thousandSeparator
                 />
@@ -86,23 +190,55 @@ const ModalFormTable = ({ open, onClose }) => {
   );
 };
 
-const AfterService = () => {
-  const { open, onOpen, onClose, onSelected } = useSelectedDisclosure();
+const AfterService = ({ data = {}, reftechBooking }) => {
+  const [form] = Form.useForm();
+  const { open, onOpen, onClose, selected, onSelected } =
+    useSelectedDisclosure();
+
+  const { mutateAsync: addBookingItemList } = useAddBookingItemList({
+    onSuccess: () => {
+      message.success('Simpan data berhasil');
+      reftechBooking();
+    },
+  });
+
+  const onDeleteItemList = (id) => {
+    const list = _.filter(data.list, (x) => x.id !== id);
+    const service_cost = _.sumBy(list, (x) => x.cost * x.amount);
+
+    Modal.confirm({
+      title: 'Info',
+      okText: 'Lanjutkan',
+      cancelText: 'Batalkan',
+      content: 'Apakah anda yakin untuk menghapus data ini?',
+      onOk: () =>
+        addBookingItemList({
+          service_id: data.id,
+          body: { list, service_cost },
+        }).catch(console.log),
+    });
+  };
+
   const columns = [
     {
       title: 'NO',
-      dataIndex: 'number',
+      render: (_, __, index) => index + 1,
     },
     {
       title: 'NAMA',
-      dataIndex: 'name',
+      render: (row) => (
+        <div>
+          <div>{row.sparepart_name || '-'}</div>
+          <small className="text-muted">{row.type}</small>
+        </div>
+      ),
     },
     {
       title: 'JUMLAH',
       dataIndex: 'amount',
     },
     {
-      dataIndex: 'price',
+      dataIndex: 'cost',
       title: 'HARGA PCS',
       render: (value) => (
         <NumericFormat value={value} displayType="text" thousandSeparator />
@@ -110,16 +246,19 @@ const AfterService = () => {
     },
     {
       title: 'SUB TOTAL',
-      dataIndex: 'sub_total',
-      render: (value) => (
-        <NumericFormat value={value} displayType="text" thousandSeparator />
+      render: (row) => (
+        <NumericFormat
+          displayType="text"
+          value={row.cost * row.amount}
+          thousandSeparator
+        />
       ),
     },
     {
       title: 'ACTION',
       render: (row) => (
         <Space size="large">
-          <a className="text-danger">
+          <a className="text-danger" onClick={() => onDeleteItemList(row.id)}>
             <DeleteOutlined />
           </a>
           <a onClick={() => onSelected(row)}>
@@ -130,10 +269,56 @@ const AfterService = () => {
     },
   ];
 
+  if (
+    data.status_label === 'waiting_approval' ||
+    data.status_label === 'finish'
+  ) {
+    columns.pop();
+  }
+
+  const {
+    mutate: addWaitingCustomerApproval,
+    isPending: isPendingWaitingCustomerApproval,
+  } = useAddWaitingCustomerApproval({
+    onSuccess: () => {
+      message.success('Data berhasil disimpan!');
+      reftechBooking();
+    },
+  });
+
+  const onFinish = (values) => {
+    const body = {
+      feedback: values.feedback,
+      description: values.description,
+      photos: _.map(values.photos, (photo) => photo.name),
+    };
+    addWaitingCustomerApproval({ body, service_id: data.id });
+  };
+
+  const readOnly =
+    data.detail?.description &&
+    data.detail?.feedback &&
+    data.status_photos?.['waiting_approval']?.length;
+
   return (
-    <Form layout="vertical">
+    <Form
+      form={form}
+      layout="vertical"
+      onFinish={onFinish}
+      hideRequiredMark={readOnly}
+    >
       <h4 className="text-primary">After Service</h4>
-      <Form.Item label={'Service Description'}>{'___'}</Form.Item>
+      <Form.Item
+        name="description"
+        rules={FORM_RULES.REQUIRED}
+        label={'Service Description'}
+      >
+        {readOnly ? (
+          <b>{data.detail?.description || '-'}</b>
+        ) : (
+          <Input.TextArea placeholder="___" />
+        )}
+      </Form.Item>
       <Form.Item label={'Biaya Service'}>
         <Table
           summary={(row) => (
@@ -144,7 +329,7 @@ const AfterService = () => {
                   {
                     <NumericFormat
                       displayType="text"
-                      value={_.sumBy(row, (x) => x.sub_total)}
+                      value={_.sumBy(row, (x) => x.amount * x.cost)}
                       thousandSeparator
                     />
                   }
@@ -153,30 +338,90 @@ const AfterService = () => {
             </Table.Summary>
           )}
           columns={columns}
-          dataSource={rows}
           pagination={false}
+          dataSource={data.list}
         />
-        <ModalFormTable open={open} onClose={onClose} />
+        <ModalFormTable
+          open={open}
+          onClose={onClose}
+          serviceId={data.id}
+          selected={selected}
+          itemList={data.list}
+          onSuccess={reftechBooking}
+        />
         <br />
-        <div>
+        <div hidden>
           <small className="text-muted">TERAKHIR DIUPDATE OLEH</small>
           <div>
-            {faker.person.fullName()} {dayjs().format('DD-MM-YYYY HH:mm:ss')}
+            {'___'} {'___'}
           </div>
         </div>
-        <br />
-        <Button
-          type="primary"
-          onClick={onOpen}
-          icon={<PlusCircleOutlined />}
-          ghost
-          block
-        >
-          Tambah Item
-        </Button>
+
+        {!!(
+          data.status_label !== 'finish' &&
+          data.status_label !== 'waiting_approval'
+        ) && (
+          <Button
+            type="primary"
+            className="mt-3"
+            onClick={onOpen}
+            icon={<PlusCircleOutlined />}
+            ghost
+            block
+          >
+            Tambah Item
+          </Button>
+        )}
       </Form.Item>
-      <Form.Item label={'Service Feedback'}>{'___'}</Form.Item>
-      <Form.Item label={'Foto After Service'}>{'___'}</Form.Item>
+      <Form.Item
+        name="feedback"
+        label={'Service Feedback'}
+        rules={FORM_RULES.REQUIRED}
+      >
+        {readOnly ? (
+          <b>{data.detail?.feedback || '-'}</b>
+        ) : (
+          <Input.TextArea placeholder="___" />
+        )}
+      </Form.Item>
+      <Form.Item
+        name="photos"
+        rules={FORM_RULES.REQUIRED}
+        label={'Foto After Service'}
+      >
+        {readOnly ? (
+          data.status_photos?.['waiting_approval']?.length ? (
+            data.status_photos['waiting_approval'].map((item, index) => (
+              <Image
+                style={{
+                  width: '100px',
+                  height: '100px',
+                  objectFit: 'cover',
+                }}
+                alt=""
+                key={index}
+                className="rounded mr-3"
+                src={item.image_path_full}
+              />
+            ))
+          ) : (
+            '-'
+          )
+        ) : (
+          <UploadAvatarImage />
+        )}
+      </Form.Item>
+      {!readOnly && (
+        <div className="text-right">
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={isPendingWaitingCustomerApproval}
+          >
+            Simpan
+          </Button>
+        </div>
+      )}
     </Form>
   );
 };

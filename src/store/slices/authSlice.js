@@ -12,8 +12,12 @@ export const authSlice = createSlice({
   initialState,
   reducers: {
     onLogout: () => {
-      localStorage.removeItem(AUTH_TOKEN);
+      localStorage.clear();
       window.location.href = '/auth/login';
+    },
+    setUser: (state, action) => {
+      state.user = action.payload;
+      localStorage.setItem(AUTH_USER, JSON.stringify(action.payload));
     },
     onLoginSuccess: (state, action) => {
       state.user = action.payload.user;
@@ -24,6 +28,6 @@ export const authSlice = createSlice({
   },
 });
 
-export const { onLogout, onLoginSuccess } = authSlice.actions;
+export const { setUser, onLogout, onLoginSuccess } = authSlice.actions;
 
 export default authSlice.reducer;

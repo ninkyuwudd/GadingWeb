@@ -1,20 +1,16 @@
 import React, { useState } from 'react';
 
 import i18n from 'lang';
-import Utils from 'utils';
-import { Card, Tabs, Grid } from 'antd';
+import { Card, Tabs } from 'antd';
 import { BankOutlined, SmileOutlined } from '@ant-design/icons';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 
 import UserTab from './components/user-tab';
 import BranchTab from './components/branch-tab';
 
-const { useBreakpoint } = Grid;
-
 const UserSetting = () => {
   const { t } = i18n;
   const [activeKey, setActiveKey] = useState(1);
-  const isMobile = !Utils.getBreakPoint(useBreakpoint()).includes('md');
 
   const items = [
     {
@@ -45,12 +41,7 @@ const UserSetting = () => {
   return (
     <LayoutContainer breadcrumbs={[t('pages.system'), t('pages.userSetting')]}>
       <Card>
-        <Tabs
-          items={tabItems}
-          activeKey={activeKey}
-          onChange={setActiveKey}
-          tabPosition={isMobile ? 'top' : 'left'}
-        />
+        <Tabs items={tabItems} activeKey={activeKey} onChange={setActiveKey} />
       </Card>
     </LayoutContainer>
   );

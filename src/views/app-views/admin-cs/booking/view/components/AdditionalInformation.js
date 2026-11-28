@@ -9,24 +9,28 @@ const AdditionalInformation = ({ bookingDetail }) => {
       <Row gutter={16} align="bottom">
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Admin CS'}>
-            {bookingDetail.approved_by_user?.name || '-'}
+            <b>{bookingDetail.approved_by_user?.name || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Kepala Teknisi'}>
-            {bookingDetail.assigned_by_user?.name || '-'}
+            <b>{bookingDetail.assigned_by_user?.name || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Teknisi'}>
-            {bookingDetail.technician?.name || '-'}
+            <b>{bookingDetail.technician?.name || '-'}</b>
           </Form.Item>
         </Col>
         <Col lg={8} xl={6} sm={12} span={24}>
           <Form.Item label={'Tgl. Selesai'}>
-            {bookingDetail.detail?.finish_datetime
-              ? dayjs(bookingDetail.detail.finish_datetime).format('DD-MM-YYYY')
-              : '-'}
+            <b>
+              {bookingDetail.detail?.finish_datetime
+                ? dayjs(bookingDetail.detail.finish_datetime).format(
+                    'DD-MM-YYYY HH:mm'
+                  )
+                : '-'}
+            </b>
           </Form.Item>
         </Col>
       </Row>

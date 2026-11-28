@@ -8,8 +8,8 @@ import navigationConfig from 'configs/NavigationConfig';
 const actionOptions = ['VIEW', 'ADD', 'EDIT', 'DELETE'];
 
 const TreeChildren = ({
+  name,
   title,
-  navKey,
   disabled,
   checkedKeys,
   submenu = [],
@@ -21,26 +21,26 @@ const TreeChildren = ({
   const [value, setValue] = useState(null);
 
   useEffect(() => {
-    setValue(_.find(selectedAccessMenus, (x) => x.navKey === navKey)?.actions);
-  }, [navKey, selectedAccessMenus]);
+    setValue(_.find(selectedAccessMenus, (x) => x.name === name)?.actions);
+  }, [name, selectedAccessMenus]);
 
   const onChange = (actions) => {
     let checked = checkedKeys;
     let selected = selectedAccessMenus;
-    const index = selected.findIndex((x) => x.navKey === navKey);
+    const index = selected.findIndex((x) => x.name === name);
 
     if (index >= 0) {
       selected[index].actions = actions;
     } else {
-      selected.push({ navKey, actions });
-      checked.push(navKey);
+      selected.push({ name, actions });
+      checked.push(name);
     }
 
     setValue(actions);
 
     if (!actions?.length) {
-      onCheckedKeys([...checked].filter((key) => key != navKey));
-      onSelectedAccessMenus([...selected].filter((x) => x.navKey != navKey));
+      onCheckedKeys([...checked].filter((key) => key != name));
+      onSelectedAccessMenus([...selected].filter((x) => x.name != name));
     } else {
       onCheckedKeys([...checked]);
       onSelectedAccessMenus([...selected]);
@@ -75,10 +75,14 @@ const TreeChildren = ({
   );
 };
 
-const SelectAccess = ({ value, onChange }) => {
+const SelectAccess = ({ onChange, value = [] }) => {
   const [checkedKeys, setCheckedKeys] = useState([]);
   const selectedAccessMenus = value;
   const setSelectedAccessMenus = onChange;
+
+  useEffect(() => {
+    setCheckedKeys(selectedAccessMenus.map((item) => item.name));
+  }, [selectedAccessMenus]);
 
   const getFlattenNavConfig = useCallback(
     (menu) =>
@@ -102,7 +106,7 @@ const SelectAccess = ({ value, onChange }) => {
         title: (
           <TreeChildren
             key={index}
-            navKey={page.key}
+            name={page.key}
             title={page.title}
             submenu={page.submenu}
             checkedKeys={checkedKeys}
@@ -128,9 +132,9 @@ const SelectAccess = ({ value, onChange }) => {
 
     const newSelected = filteredKeys.map(
       (key) =>
-        selectedAccessMenus.find((x) => x.navKey === key) ?? {
+        selectedAccessMenus.find((x) => x.name === key) ?? {
           actions,
-          navKey: key,
+          name: key,
         }
     );
 
