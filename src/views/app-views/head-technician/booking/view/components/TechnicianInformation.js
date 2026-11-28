@@ -1,78 +1,61 @@
 import React from 'react';
 
 import dayjs from 'dayjs';
-import { Col, Row, Form, Image, Space } from 'antd';
+import { Image } from 'antd';
+
+import { InfoField } from './BookingSection';
 
 const TechnicianInformation = ({ bookingDetail = {} }) => {
-  const data = bookingDetail.technician;
+  const technician = bookingDetail.technician || {};
+  const photos = technician.processing_photos || [];
+  const coordinates =
+    technician.geo_latitude != null && technician.geo_longitude != null
+      ? `${technician.geo_latitude}, ${technician.geo_longitude}`
+      : '-';
+  const review = bookingDetail.reviews?.[0];
   return (
-    <Form layout="vertical">
-      <h4 className="text-primary">Informasi Teknisi</h4>
-      <Row gutter={16} align="bottom">
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Nama Teknisi'}>
-            <b>{data.name || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'No. Telp'}>
-            <b>{data.mobile_number || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Waktu Sampai Lokasi'}>
-            <b>
-              {data.arrive_datetime
-                ? dayjs(data.arrive_datetime).format('DD-MM-YYYY HH:mm:ss')
-                : '-'}
-            </b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Lokasi'}>
-            <b>{data.location || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'LAT/LONG'}>
-            <b>
-              {data.geo_latitude || '-'},{data.geo_longitude || '-'}
-            </b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Foto Dilokasi'}>
-            <Space>
-              {data.processing_photos?.length
-                ? data.processing_photos?.map((item, index) => (
-                    <Image
-                      style={{
-                        width: '100px',
-                        height: '100px',
-                        objectFit: 'cover',
-                      }}
-                      alt=""
-                      key={index}
-                      className="rounded"
-                      src={item.image_path_full}
-                    />
-                  ))
-                : '-'}
-            </Space>
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item label={'Review Customer'}>
-            <div>
-              <b>{bookingDetail.reviews?.[0]?.review || '-'}</b>
-            </div>
-            <div>
-              Rating: <b>{bookingDetail.reviews?.[0]?.rating || '-'}/5</b>
-            </div>
-          </Form.Item>
-        </Col>
-      </Row>
-    </Form>
+    <div className="booking-info-grid">
+      <InfoField label="Nama teknisi" value={technician.name} />
+      <InfoField label="Nomor telepon" value={technician.mobile_number} />
+      <InfoField
+        value={
+          technician.arrive_datetime
+            ? dayjs(technician.arrive_datetime).format('DD MMM YYYY, HH:mm')
+            : '-'
+        }
+        label="Waktu sampai lokasi"
+      />
+      <InfoField label="Lokasi" value={technician.location} />
+      <InfoField label="Koordinat" value={coordinates} />
+      <InfoField label="Foto di lokasi" wide>
+        {photos.length ? (
+          <div className="booking-photos">
+            {photos.map((photo, index) => (
+              <Image
+                key={photo.id || index}
+                src={photo.image_path_full}
+                alt={`Foto teknisi di lokasi ${index + 1}`}
+              />
+            ))}
+          </div>
+        ) : (
+          <span className="booking-empty">Belum ada foto di lokasi.</span>
+        )}
+      </InfoField>
+      <InfoField label="Review pelanggan" wide>
+        {review ? (
+          <>
+            {review.review || '-'}{' '}
+            <span className="booking-empty">
+              {' '}
+              · Rating {review.rating ?? '-'}/5
+            </span>
+          </>
+        ) : (
+          <span className="booking-empty">Belum ada review pelanggan.</span>
+        )}
+      </InfoField>
+    </div>
   );
 };
 

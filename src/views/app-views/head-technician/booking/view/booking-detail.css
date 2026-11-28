@@ -1,0 +1,42 @@
+.head-booking-detail { --booking-ink: #192b48; --booking-muted: #697993; display: grid; gap: 18px; }
+.head-booking-detail .booking-hero { overflow: hidden; border: 0; border-radius: 16px; background: linear-gradient(115deg, #132c51 0%, #1b4677 70%, #206b82 100%); box-shadow: 0 8px 24px rgba(18, 43, 78, .13); }
+.head-booking-detail .booking-hero .ant-card-body { padding: 27px 30px; }
+.booking-hero__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.booking-hero__eyebrow { display: block; color: #a9dbe1; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.booking-hero__title { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 7px 0; }
+.booking-hero__title h1 { margin: 0; color: #fff; font-size: clamp(22px, 3vw, 29px); font-weight: 700; letter-spacing: -.02em; }
+.booking-hero__subtitle { margin: 0; color: #d1deeb; font-size: 13px; }
+.booking-hero__status.ant-tag { margin: 0; padding: 3px 11px; border: 1px solid rgba(255,255,255,.27); border-radius: 20px; color: #fff; background: rgba(255,255,255,.15); font-weight: 600; }
+.booking-hero__actions { display: flex; align-items: center; gap: 10px; }
+.head-booking-detail .booking-section { height: 100%; border: 1px solid #e6edf5; border-radius: 14px; background: #fff; box-shadow: 0 4px 16px rgba(27, 54, 85, .04); }
+.head-booking-detail .booking-section .ant-card-body { padding: 22px 24px; }
+.booking-section__heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.booking-section__title-group { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.booking-section__icon { display: inline-flex; flex: 0 0 40px; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 11px; color: #2867b2; background: #eaf3ff; font-size: 18px; }
+.booking-section--teal .booking-section__icon { color: #168073; background: #e5f7f2; }
+.booking-section--violet .booking-section__icon { color: #7651af; background: #f2edfb; }
+.booking-section--amber .booking-section__icon { color: #a86519; background: #fff4e2; }
+.booking-section__heading h2 { margin: 0; color: #192b48; font-size: 16px; line-height: 1.35; font-weight: 700; }
+.booking-section__heading p { margin: 4px 0 0; color: #76859a; font-size: 12px; line-height: 1.45; }
+.booking-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 22px; }
+.booking-field { min-width: 0; }
+.booking-field--wide { grid-column: 1 / -1; }
+.booking-field__label { display: block; margin-bottom: 5px; color: #74839a; font-size: 11px; font-weight: 600; letter-spacing: .035em; text-transform: uppercase; }
+.booking-field__value { color: #243650; font-size: 13px; font-weight: 600; line-height: 1.55; overflow-wrap: anywhere; }
+.booking-field__value .ant-btn-link { padding: 0; height: auto; font-size: 12px; }
+.booking-note { padding: 15px 17px; border: 1px solid #f7dec0; border-radius: 10px; background: #fff9f1; color: #6f4a24; line-height: 1.6; overflow-wrap: anywhere; }
+.booking-photos { display: flex; flex-wrap: wrap; gap: 10px; }
+.booking-photos .ant-image-img { width: 92px; height: 92px; object-fit: cover; border: 1px solid #e6edf5; border-radius: 9px; }
+.booking-empty { color: #8a97a8; font-size: 13px; font-weight: 400; }
+.booking-progress .ant-steps { padding: 4px 0 0; }
+.booking-progress .ant-steps-item-description { color: #61738a !important; font-size: 12px; }
+.booking-after-service .ant-form-item-label > label, .booking-extra .ant-form-item-label > label { color: #74839a; font-size: 12px; }
+.booking-after-service .ant-table-wrapper { overflow-x: auto; }
+@media (max-width: 575px) {
+  .head-booking-detail .booking-hero .ant-card-body, .head-booking-detail .booking-section .ant-card-body { padding: 20px 18px; }
+  .booking-hero__actions, .booking-hero__actions > div, .booking-hero__actions button { width: 100%; }
+  .booking-section__heading { flex-wrap: wrap; }
+  .booking-info-grid { gap: 15px; }
+  .booking-progress .ant-card-body { overflow-x: auto; }
+  .booking-progress .ant-steps { min-width: 540px; }
+}

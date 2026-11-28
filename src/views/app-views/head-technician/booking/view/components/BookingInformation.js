@@ -1,25 +1,37 @@
 import React, { useEffect } from 'react';
 
 import dayjs from 'dayjs';
-import { message } from 'antd';
-import { DatePicker } from 'antd';
-import { Modal, Button } from 'antd';
-import { Col, Row, Form, Alert, Image } from 'antd';
 import { useGetUserDetail } from 'services/api/user';
 import { useUpdateBooking } from 'services/api/booking';
 import { FORM_RULES } from 'constants/FormRulesConstant';
 import { useDisclosure } from 'utils/hooks/useDisclosure';
 import { useGetMachineDetail } from 'services/api/machine';
+import {
+  Col,
+  Row,
+  Form,
+  Image,
+  Modal,
+  Button,
+  message,
+  DatePicker,
+} from 'antd';
+import {
+  ToolOutlined,
+  UserOutlined,
+  CalendarOutlined,
+  EnvironmentOutlined,
+  CustomerServiceOutlined,
+} from '@ant-design/icons';
 
-const ModalScheduleForm = ({
-  hidden,
-  onSuccess,
-  serviceId,
-  scheduleDatetime,
-}) => {
+import { InfoField, BookingSection } from './BookingSection';
+
+const formatDate = (value, format = 'DD MMM YYYY, HH:mm') =>
+  value ? dayjs(value).format(format) : '-';
+
+const ModalScheduleForm = ({ onSuccess, serviceId, scheduleDatetime }) => {
   const { open, onOpen, onClose } = useDisclosure();
   const [form] = Form.useForm();
-
   const { mutate, isPending } = useUpdateBooking({
     onSuccess: () => {
       message.success('Ubah jadwal berhasil!');
@@ -28,54 +40,41 @@ const ModalScheduleForm = ({
     },
   });
 
-  const onFinish = (values) => {
-    const schedule_datetime = dayjs(values.schedule_datetime).format(
-      'YYYY-MM-DD HH:mm:ss'
-    );
-    mutate({ service_id: serviceId, body: { schedule_datetime } });
-  };
-
   useEffect(() => {
-    if (open) {
-      const date = scheduleDatetime ? dayjs(scheduleDatetime) : null;
-      form.setFieldsValue({ schedule_datetime: date });
-    } else {
-      form.resetFields();
-    }
+    if (open)
+      form.setFieldsValue({
+        schedule_datetime: scheduleDatetime ? dayjs(scheduleDatetime) : null,
+      });
+    else form.resetFields();
   }, [form, open, scheduleDatetime]);
 
+  const onFinish = (values) =>
+    mutate({
+      service_id: serviceId,
+      body: {
+        schedule_datetime: dayjs(values.schedule_datetime).format(
+          'YYYY-MM-DD HH:mm:ss'
+        ),
+      },
+    });
+
   return (
-    <div hidden={hidden}>
-      <a size="small" type="primary" onClick={onOpen}>
-        Ganti Jadwal
-      </a>
+    <>
+      <Button type="link" size="small" onClick={onOpen}>
+        Ganti jadwal
+      </Button>
       <Modal
-        footer={[
-          <Button key="back" onClick={onClose}>
-            {'Kembali'}
-          </Button>,
-          <Button
-            key="save"
-            type="primary"
-            htmlType="submit"
-            form="formSchedule"
-            loading={isPending}
-          >
-            {'Simpan'}
-          </Button>,
-        ]}
         open={open}
+        okText="Simpan"
         onCancel={onClose}
-        title={<h4 className="text-primary">{'Ubah Jadwal'}</h4>}
+        title="Ubah Jadwal"
+        cancelText="Kembali"
+        onOk={() => form.submit()}
+        confirmLoading={isPending}
       >
-        <Form
-          form={form}
-          id="formSchedule"
-          layout="vertical"
-          onFinish={onFinish}
-        >
+        <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item
-            label={'Tgl. Service'}
+            label="Tgl. Service"
             name="schedule_datetime"
             rules={FORM_RULES.REQUIRED}
           >
@@ -87,7 +86,7 @@ const ModalScheduleForm = ({
           </Form.Item>
         </Form>
       </Modal>
-    </div>
+    </>
   );
 };
 
@@ -95,189 +94,159 @@ const BookingInformation = ({ bookingDetail, reftechBooking }) => {
   const { data: userResponse } = useGetUserDetail({
     user_id: bookingDetail.user_customer_id,
   });
-  const userDetail = userResponse?.data_body?.user ?? {};
-
   const { data: machineResponse } = useGetMachineDetail({
     machine_id: bookingDetail.machine_id,
   });
-  const machineDetail = machineResponse?.data_body?.machine ?? {};
-
-  const serviceTypeKeys = {
-    SERVICES: 'Servis',
-    NEW_INSTALL: 'Install Baru',
-  };
+  const customer =
+    userResponse?.data_body?.user || bookingDetail.customer || {};
+  const machine =
+    machineResponse?.data_body?.machine || bookingDetail.machine || {};
+  const photos = bookingDetail.status_photos?.pending || [];
+  const address = customer.profile || {};
+  const serviceType = { SERVICES: 'Servis', NEW_INSTALL: 'Install baru' };
 
   return (
-    <Form layout="vertical">
-      <Row gutter={16} align="bottom">
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Booking Number'}>
-            <b>{bookingDetail.booking_code || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Customer Name'}>
-            <b>{userDetail.name || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Company Name'}>
-            <b>{userDetail.customer?.company_name || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Email'}>
-            <b>{userDetail.email || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Phone Number'}>
-            <b>{userDetail.mobile_number || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Branch'}>
-            <b>
-              {userDetail.branches?.length ? (
+    <Row gutter={[18, 18]}>
+      <Col xs={24} lg={12}>
+        <BookingSection
+          title="Informasi booking"
+          icon={<CalendarOutlined />}
+          subtitle="Jadwal dan cabang penanggung jawab"
+        >
+          <div className="booking-info-grid">
+            <InfoField
+              label="Nomor booking"
+              value={bookingDetail.booking_code}
+            />
+            <InfoField
+              label="Jenis layanan"
+              value={serviceType[bookingDetail.service_type]}
+            />
+            <InfoField
+              label="Tanggal booking"
+              value={formatDate(bookingDetail.booking_datetime)}
+            />
+            <InfoField label="Jadwal service">
+              <span>{formatDate(bookingDetail.detail?.schedule_datetime)}</span>
+              {bookingDetail.status_label === 'accepted' && (
                 <div>
-                  {userDetail.branches.map((branch, index) => (
-                    <div key={index}>{branch.name}</div>
+                  <ModalScheduleForm
+                    onSuccess={reftechBooking}
+                    serviceId={bookingDetail.id}
+                    scheduleDatetime={bookingDetail.detail?.schedule_datetime}
+                  />
+                </div>
+              )}
+            </InfoField>
+            <InfoField
+              label="Cabang penanggung jawab"
+              value={bookingDetail.branch?.name || 'Belum ditentukan'}
+              wide
+            />
+          </div>
+        </BookingSection>
+      </Col>
+      <Col xs={24} lg={12}>
+        <BookingSection
+          tone="teal"
+          title="Pelanggan"
+          icon={<UserOutlined />}
+          subtitle="Identitas dan kontak pelanggan"
+        >
+          <div className="booking-info-grid">
+            <InfoField value={customer.name} label="Nama pelanggan" />
+            <InfoField
+              label="Perusahaan"
+              value={customer.customer?.company_name || customer.company_name}
+            />
+            <InfoField label="Nomor telepon" value={customer.mobile_number} />
+            <InfoField label="Email" value={customer.email} />
+            <InfoField
+              label="Cabang terdaftar pelanggan"
+              value={customer.branches?.map((branch) => branch.name).join(', ')}
+              wide
+            />
+          </div>
+        </BookingSection>
+      </Col>
+      <Col xs={24} lg={12}>
+        <BookingSection
+          tone="violet"
+          title="Alamat pelanggan"
+          icon={<EnvironmentOutlined />}
+          subtitle="Lokasi yang tercatat pada profil"
+        >
+          <div className="booking-info-grid">
+            <InfoField
+              label="Alamat lengkap"
+              value={address.address_detail}
+              wide
+            />
+            <InfoField label="Kota / kabupaten" value={address.address_city} />
+            <InfoField label="Provinsi" value={address.address_province} />
+            <InfoField label="Kecamatan" value={address.address_district} />
+            <InfoField label="Kelurahan" value={address.address_village} />
+            <InfoField label="Kode pos" value={address.address_postal_code} />
+          </div>
+        </BookingSection>
+      </Col>
+      <Col xs={24} lg={12}>
+        <BookingSection
+          tone="amber"
+          icon={<ToolOutlined />}
+          title="Informasi mesin"
+          subtitle="Unit yang akan ditangani"
+        >
+          <div className="booking-info-grid">
+            <InfoField
+              label="Nama mesin"
+              value={machine.master_machine?.name || machine.name}
+            />
+            <InfoField
+              label="Kode mesin"
+              value={machine.master_machine?.code}
+            />
+            <InfoField label="Nomor seri" value={machine.serial_number} />
+            <InfoField
+              label="Tanggal pembelian"
+              value={formatDate(machine.purchased_date, 'DD MMM YYYY')}
+            />
+          </div>
+        </BookingSection>
+      </Col>
+      <Col span={24}>
+        <BookingSection
+          tone="amber"
+          title="Keluhan pelanggan"
+          icon={<CustomerServiceOutlined />}
+          subtitle="Kendala dan foto yang dikirim saat booking"
+        >
+          <div className="booking-info-grid">
+            <InfoField label="Kendala" wide>
+              <div className="booking-note">
+                {bookingDetail.detail?.problem ||
+                  'Belum ada kendala yang dicatat.'}
+              </div>
+            </InfoField>
+            <InfoField label="Foto pelanggan" wide>
+              {photos.length ? (
+                <div className="booking-photos">
+                  {photos.map((photo, index) => (
+                    <Image
+                      key={photo.id || index}
+                      src={photo.image_path_full}
+                      alt={`Foto pelanggan ${index + 1}`}
+                    />
                   ))}
                 </div>
               ) : (
-                '-'
+                <span className="booking-empty">Belum ada foto pelanggan.</span>
               )}
-            </b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Province'}>
-            <b>{userDetail.profile?.address_province || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'City'}>
-            <b>{userDetail.profile?.address_city || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'District'}>
-            <b>{userDetail.profile?.address_district || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Sub District'}>
-            <b>{userDetail.profile?.address_village || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Zip Code'}>
-            <b>{userDetail.profile?.address_postal_code || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item label={'Street Name'}>
-            <b>{userDetail.profile?.address_detail || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Machine Name'}>
-            <b>{machineDetail?.master_machine?.name || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Machine Code'}>
-            <b>{machineDetail?.master_machine?.code || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Serial Number'}>
-            <b>{machineDetail.serial_number || '-'}</b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Buy Date'}>
-            <b>
-              {machineDetail.purchased_date
-                ? dayjs(machineDetail.purchased_date).format('DD-MM-YYYY')
-                : '-'}
-            </b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Booking Date'}>
-            <b>
-              {bookingDetail.booking_datetime
-                ? dayjs(bookingDetail.booking_datetime).format(
-                    'DD-MM-YYYY HH:mm:ss'
-                  )
-                : '-'}
-            </b>
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Jadwal Service'}>
-            <b>
-              {bookingDetail.detail?.schedule_datetime
-                ? dayjs(bookingDetail.detail.schedule_datetime).format(
-                    'DD-MM-YYYY HH:mm:ss'
-                  )
-                : '-'}
-            </b>
-            {bookingDetail.status_label === 'accepted' && (
-              <ModalScheduleForm
-                onSuccess={reftechBooking}
-                serviceId={bookingDetail.id}
-                scheduleDatetime={bookingDetail.detail?.schedule_datetime}
-                // hidden
-              />
-            )}
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={6} sm={12} span={24}>
-          <Form.Item label={'Layanan'}>
-            <b>
-              {bookingDetail.service_type
-                ? serviceTypeKeys[bookingDetail.service_type]
-                : '-'}
-            </b>
-          </Form.Item>
-        </Col>
-        <Col lg={24} xl={12} sm={24} span={24}>
-          <Form.Item label={'Upload Foto Customer'}>
-            {bookingDetail.status_photos?.['pending']?.length
-              ? bookingDetail.status_photos['pending'].map((item, index) => (
-                  <Image
-                    style={{
-                      width: '100px',
-                      height: '100px',
-                      objectFit: 'cover',
-                    }}
-                    alt=""
-                    key={index}
-                    className="rounded mr-3"
-                    src={item.image_path_full}
-                  />
-                ))
-              : '-'}
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item label={'Kendala'}>
-            <b>
-              {bookingDetail.detail?.problem ? (
-                <Alert
-                  type="error"
-                  description={bookingDetail.detail?.problem}
-                />
-              ) : (
-                '-'
-              )}
-            </b>
-          </Form.Item>
-        </Col>
-      </Row>
-    </Form>
+            </InfoField>
+          </div>
+        </BookingSection>
+      </Col>
+    </Row>
   );
 };
 

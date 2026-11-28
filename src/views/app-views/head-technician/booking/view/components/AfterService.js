@@ -304,7 +304,6 @@ const AfterService = ({ data = {}, reftechBooking }) => {
       onFinish={onFinish}
       hideRequiredMark={readOnly}
     >
-      <h4 className="text-primary">After Service</h4>
       <Form.Item
         name="description"
         rules={FORM_RULES.REQUIRED}
@@ -334,8 +333,10 @@ const AfterService = ({ data = {}, reftechBooking }) => {
               </Table.Summary.Row>
             </Table.Summary>
           )}
+          rowKey="id"
           columns={columns}
           pagination={false}
+          scroll={{ x: 650 }}
           dataSource={data.list}
         />
         <ModalFormTable
