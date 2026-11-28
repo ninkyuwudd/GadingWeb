@@ -6,3 +6,16 @@ export const useGetDashboardAnalytic = ({ params } = {}) =>
     queryKey: ['get-dashboard-analytic', params],
     queryFn: () => service.get('/api/v1/admin/dashboard', { params }),
   });
+
+export const usePerformanceReport = (params) =>
+  useQuery({
+    queryKey: ['performance-report', params],
+    enabled: !!params.date_from && !!params.date_to,
+    queryFn: () => service.get('/api/v1/admin/performance', { params }),
+  });
+
+export const exportPerformanceReport = (params) =>
+  service.get('/api/v1/admin/performance/export', {
+    params,
+    responseType: 'blob',
+  });

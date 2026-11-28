@@ -19,6 +19,7 @@ import { useGetDashboardAnalytic } from 'services/api/dashboard';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 import SelectBranch from 'components/shared-components/Select/SelectBranch';
 
+import ExecutiveDashboard from './components/ExecutiveDashboard';
 import TechnicianLocations from './components/TechnicianLocations';
 
 const statusOptions = [
@@ -44,7 +45,7 @@ const Marker = ({ text }) => (
 
 const googleMapsApiKey = GOOGLE_MAPS_API_KEY;
 
-export const Dashboard = () => {
+const LegacyDashboard = () => {
   const name = useSelector((state) => state.auth.user?.name);
   const userType = useSelector((state) => state.auth.user?.type);
   const user = useSelector((state) => state.auth.user);
@@ -490,6 +491,15 @@ export const Dashboard = () => {
       </Row>
       <TechnicianLocations branchId={branchId} />
     </LayoutContainer>
+  );
+};
+
+export const Dashboard = () => {
+  const userType = useSelector((state) => state.auth.user?.type);
+  return userType === 'SUPER_ADMIN' ? (
+    <ExecutiveDashboard />
+  ) : (
+    <LegacyDashboard />
   );
 };
 
