@@ -19,3 +19,16 @@ export const exportPerformanceReport = (params) =>
     params,
     responseType: 'blob',
   });
+
+export const useAdvancedReport = (params) =>
+  useQuery({
+    queryKey: ['advanced-report', params],
+    enabled: !!params.date_from && !!params.date_to,
+    queryFn: () => service.get('/api/v1/admin/advanced-analysis', { params }),
+  });
+
+export const exportAdvancedReport = (params) =>
+  service.get('/api/v1/admin/advanced-analysis/export', {
+    params,
+    responseType: 'blob',
+  });

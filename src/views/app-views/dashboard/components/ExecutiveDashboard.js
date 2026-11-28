@@ -29,6 +29,7 @@ import {
   DatePicker,
 } from 'antd';
 
+import AdvancedAnalysis from './AdvancedAnalysis';
 import TechnicianLocations from './TechnicianLocations';
 
 const statusOptions = [
@@ -583,6 +584,7 @@ const ExecutiveDashboard = () => {
       <TechnicianLocations
         branchId={branchIds?.length === 1 ? branchIds[0] : undefined}
       />
+      <AdvancedAnalysis />
     </LayoutContainer>
   );
 };
