@@ -90,7 +90,11 @@ const ModalScheduleForm = ({ onSuccess, serviceId, scheduleDatetime }) => {
   );
 };
 
-const BookingInformation = ({ bookingDetail, reftechBooking }) => {
+const BookingInformation = ({
+  bookingDetail,
+  reftechBooking,
+  allowScheduleChange = true,
+}) => {
   const { data: userResponse } = useGetUserDetail({
     user_id: bookingDetail.user_customer_id,
   });
@@ -128,15 +132,16 @@ const BookingInformation = ({ bookingDetail, reftechBooking }) => {
             />
             <InfoField label="Jadwal service">
               <span>{formatDate(bookingDetail.detail?.schedule_datetime)}</span>
-              {bookingDetail.status_label === 'accepted' && (
-                <div>
-                  <ModalScheduleForm
-                    onSuccess={reftechBooking}
-                    serviceId={bookingDetail.id}
-                    scheduleDatetime={bookingDetail.detail?.schedule_datetime}
-                  />
-                </div>
-              )}
+              {allowScheduleChange &&
+                bookingDetail.status_label === 'accepted' && (
+                  <div>
+                    <ModalScheduleForm
+                      onSuccess={reftechBooking}
+                      serviceId={bookingDetail.id}
+                      scheduleDatetime={bookingDetail.detail?.schedule_datetime}
+                    />
+                  </div>
+                )}
             </InfoField>
             <InfoField
               label="Cabang penanggung jawab"

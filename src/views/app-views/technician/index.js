@@ -20,6 +20,7 @@ import {
   Card,
   Table,
   Input,
+  Button,
   Select,
   DatePicker,
 } from 'antd';
@@ -45,7 +46,7 @@ const Technician = () => {
   const [form] = Form.useForm();
   const booking_code = Form.useWatch('booking_code', form);
   const customer_name = Form.useWatch('customer_name', form);
-  const technician_name = user?.name;
+  const technician_name = user?.type === 'TECH' ? user?.name : undefined;
   const status = Form.useWatch('status', form);
   const date_range = Form.useWatch('date_range', form);
   const branch_id = Form.useWatch('branch_id', form);
@@ -152,6 +153,18 @@ const Technician = () => {
   return (
     <LayoutContainer breadcrumbs={[t('pages.technician')]}>
       <Card>
+        {user?.type === 'SUPER_ADMIN' && (
+          <div className="mb-3">
+            <p>
+              Halaman ini menampilkan pekerjaan service yang ditugaskan kepada
+              teknisi. Untuk menambah atau mengubah akun teknisi, buka
+              Pengaturan Pengguna.
+            </p>
+            <Link to={`${APP_PREFIX_PATH}/system/user-setting`}>
+              <Button type="primary">Kelola dan tambah teknisi</Button>
+            </Link>
+          </div>
+        )}
         <Form
           form={form}
           layout="vertical"

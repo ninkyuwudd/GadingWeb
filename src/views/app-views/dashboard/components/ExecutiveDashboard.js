@@ -155,6 +155,7 @@ const ExecutiveDashboard = () => {
     { title: 'Pelanggan', dataIndex: 'customer' },
     { title: 'Jadwal', render: dateTime, dataIndex: 'schedule' },
     { title: 'Tiba', render: dateTime, dataIndex: 'arrival' },
+    { title: 'Status kunjungan', dataIndex: 'visit_status' },
     {
       render: dateTime,
       title: 'Selesai perbaikan',
@@ -166,6 +167,60 @@ const ExecutiveDashboard = () => {
         row.latitude != null && row.longitude != null
           ? `${row.latitude}, ${row.longitude} (${dateTime(row.location_recorded_at)})`
           : '-',
+    },
+  ];
+  const technicianOrderColumns = [
+    { title: 'No. WO', dataIndex: 'booking_code' },
+    { dataIndex: 'technician', title: 'Teknisi saat ini' },
+    { dataIndex: 'branch', title: 'Cabang saat ini' },
+    { title: 'Pelanggan', dataIndex: 'customer' },
+    { render: dateTime, title: 'Order dibuat', dataIndex: 'created_at' },
+    { dataIndex: 'status', title: 'Status pada cutoff' },
+    { render: dateTime, dataIndex: 'finish', title: 'Selesai perbaikan' },
+    {
+      render: (v) => v ?? '-',
+      dataIndex: 'resolution_hours',
+      title: 'Order ke selesai (jam)',
+    },
+  ];
+  const machineColumns = [
+    { title: 'Mesin', dataIndex: 'name' },
+    { title: 'Nomor seri', dataIndex: 'serial', render: (v) => v || '-' },
+    { title: 'Pelanggan', dataIndex: 'customer', render: (v) => v || '-' },
+    { title: 'Order periode', dataIndex: 'service_count' },
+    {
+      render: dateTime,
+      dataIndex: 'last_service_at',
+      title: 'Order terakhir periode',
+    },
+    {
+      dataIndex: 'problem',
+      render: (v) => v || '-',
+      title: 'Keluhan terakhir',
+    },
+    {
+      dataIndex: 'action',
+      render: (v) => v || '-',
+      title: 'Deskripsi service',
+    },
+    { dataIndex: 'repeat_candidates', title: 'Kandidat ulang 30 hari' },
+  ];
+  const machineHistoryColumns = [
+    { title: 'No. WO', dataIndex: 'booking_code' },
+    { title: 'Dibuat', render: dateTime, dataIndex: 'created_at' },
+    { dataIndex: 'branch', title: 'Cabang saat ini' },
+    { dataIndex: 'technician', title: 'Teknisi saat ini' },
+    { title: 'Keluhan', dataIndex: 'problem', render: (v) => v || '-' },
+    {
+      dataIndex: 'action',
+      render: (v) => v || '-',
+      title: 'Deskripsi service',
+    },
+    { dataIndex: 'status', title: 'Status pada cutoff' },
+    {
+      title: 'Kandidat ulang',
+      dataIndex: 'repeat_candidate',
+      render: (v) => (v ? 'Ya' : 'Tidak'),
     },
   ];
   const detailColumns = [
@@ -540,6 +595,19 @@ const ExecutiveDashboard = () => {
                     scroll={{ x: 'max-content' }}
                     dataSource={report?.technicians || []}
                   />
+                  <h4 className="mt-4">Rincian pekerjaan teknisi</h4>
+                  <p>
+                    Teknisi dan cabang menggunakan penugasan saat ini. Memuat
+                    order dalam periode, yang selesai dalam periode, dan yang
+                    masih terbuka pada cutoff.
+                  </p>
+                  <Table
+                    rowKey="id"
+                    pagination={{ pageSize: 10 }}
+                    scroll={{ x: 'max-content' }}
+                    columns={technicianOrderColumns}
+                    dataSource={report?.technician_orders || []}
+                  />
                 </>
               ),
             },
@@ -547,13 +615,54 @@ const ExecutiveDashboard = () => {
               key: 'visits',
               label: `Kunjungan (${report?.visit_count ?? 0})`,
               children: (
-                <Table
-                  rowKey="id"
-                  columns={visitColumns}
-                  pagination={{ pageSize: 10 }}
-                  scroll={{ x: 'max-content' }}
-                  dataSource={report?.visits || []}
-                />
+                <>
+                  <Alert
+                    type="info"
+                    className="mb-3"
+                    message="Jadwal atau waktu tiba dalam periode. Belum ada check-in berarti waktu tiba belum tercatat."
+                    showIcon
+                  />
+                  <Table
+                    rowKey="id"
+                    columns={visitColumns}
+                    pagination={{ pageSize: 10 }}
+                    scroll={{ x: 'max-content' }}
+                    dataSource={report?.visits || []}
+                  />
+                </>
+              ),
+            },
+            {
+              key: 'machines',
+              label: `Riwayat mesin (${report?.machines?.length ?? 0})`,
+              children: (
+                <>
+                  <Alert
+                    type="info"
+                    className="mb-3"
+                    message="Jumlah berdasarkan order dibuat dalam periode. Kandidat service ulang 30 hari belum tentu klaim garansi. Filter cabang dan teknisi memakai penugasan saat ini."
+                    showIcon
+                  />
+                  <Table
+                    expandable={{
+                      rowExpandable: (machine) => machine.history?.length > 0,
+                      expandedRowRender: (machine) => (
+                        <Table
+                          rowKey="id"
+                          pagination={false}
+                          dataSource={machine.history}
+                          scroll={{ x: 'max-content' }}
+                          columns={machineHistoryColumns}
+                        />
+                      ),
+                    }}
+                    rowKey="id"
+                    columns={machineColumns}
+                    pagination={{ pageSize: 10 }}
+                    scroll={{ x: 'max-content' }}
+                    dataSource={report?.machines || []}
+                  />
+                </>
               ),
             },
           ]}
