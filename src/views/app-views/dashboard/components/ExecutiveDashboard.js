@@ -30,6 +30,7 @@ import {
 } from 'antd';
 
 import AdvancedAnalysis from './AdvancedAnalysis';
+import OperationsReport from './OperationsReport';
 import TechnicianLocations from './TechnicianLocations';
 
 const statusOptions = [
@@ -694,6 +695,7 @@ const ExecutiveDashboard = () => {
         branchId={branchIds?.length === 1 ? branchIds[0] : undefined}
       />
       <AdvancedAnalysis />
+      <OperationsReport />
     </LayoutContainer>
   );
 };

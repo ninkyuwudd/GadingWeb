@@ -46,7 +46,9 @@ export const useAddMachine = ({ onError, onSuccess } = {}) =>
   });
 
 export const importMachines = (body) =>
-  service.post('/api/v1/admin/master-machine/import', body);
+  service.post('/api/v1/admin/master-machine/import', body, {
+    timeout: 300000,
+  });
 
 export const downloadMachineTemplate = () =>
   service.get('/api/v1/admin/master-machine/import-template', {

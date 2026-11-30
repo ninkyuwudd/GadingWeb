@@ -32,3 +32,19 @@ export const exportAdvancedReport = (params) =>
     params,
     responseType: 'blob',
   });
+
+export const useOperationsReport = (params) =>
+  useQuery({
+    queryKey: ['operations-report', params],
+    enabled: !!params.date_from && !!params.date_to,
+    queryFn: () => service.get('/api/v1/admin/operations-report', { params }),
+  });
+
+export const saveIssueClassification = (id, body) =>
+  service.put(`/api/v1/admin/operations-report/classification/${id}`, body);
+
+export const exportOperationsReport = (params) =>
+  service.get('/api/v1/admin/operations-report/export', {
+    params,
+    responseType: 'blob',
+  });
