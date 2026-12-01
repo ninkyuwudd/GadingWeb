@@ -45,7 +45,12 @@ const claimStatus = {
 const displayDate = (value) =>
   value ? dayjs(value).format('DD-MM-YYYY HH:mm') : '-';
 
-const QualityWorkflows = ({ params, reviews = [], candidates = [] }) => {
+const QualityWorkflows = ({
+  params,
+  section,
+  reviews = [],
+  candidates = [],
+}) => {
   const { data, isError, refetch, isFetching } = useQualityWorkflows(params);
   const report = data?.data_body;
   const userType = useSelector((state) => state.auth.user?.type);
@@ -331,7 +336,8 @@ const QualityWorkflows = ({ params, reviews = [], candidates = [] }) => {
               </>
             ),
           },
-        ]}
+        ].filter((item) => !section || item.key === section)}
+        key={section || 'all'}
       />
       <Modal
         title={

@@ -54,7 +54,7 @@ const money = (value) =>
 const dateTime = (value) =>
   value ? dayjs(value).format('DD-MM-YYYY HH:mm') : '-';
 
-const SlaBilling = () => {
+const SlaBilling = ({ section }) => {
   const [filter] = Form.useForm();
   const [form] = Form.useForm();
   const [period] = useState(() => [dayjs().startOf('month'), dayjs()]);
@@ -275,7 +275,15 @@ const SlaBilling = () => {
     },
   ];
   return (
-    <Card title="SLA, tagihan dan pembayaran">
+    <Card
+      title={
+        section === 'sla'
+          ? 'Laporan SLA service'
+          : section === 'billing'
+            ? 'Laporan tagihan dan pembayaran'
+            : 'SLA, tagihan dan pembayaran'
+      }
+    >
       <Form form={filter} layout="vertical" initialValues={{ period }}>
         <Row gutter={16}>
           <Col xs={24} md={10}>
@@ -546,7 +554,8 @@ const SlaBilling = () => {
               </>
             ),
           },
-        ]}
+        ].filter((item) => !section || item.key === section)}
+        key={section || 'all'}
       />
       <Modal
         title={

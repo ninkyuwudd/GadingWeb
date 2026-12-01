@@ -31,7 +31,7 @@ import QualityWorkflows from './QualityWorkflows';
 const displayDate = (value) =>
   value ? dayjs(value).format('DD-MM-YYYY HH:mm') : '-';
 
-const AdvancedAnalysis = () => {
+const AdvancedAnalysis = ({ section }) => {
   const [form] = Form.useForm();
   const [initialPeriod] = useState(() => [dayjs().startOf('month'), dayjs()]);
   const [downloading, setDownloading] = useState(false);
@@ -149,7 +149,15 @@ const AdvancedAnalysis = () => {
   ];
 
   return (
-    <Card title="Analisis lanjutan pelanggan dan kualitas layanan">
+    <Card
+      title={
+        {
+          customers: 'Analisis pelanggan',
+          satisfaction: 'Analisis kepuasan pelanggan',
+          repeat: 'Analisis service ulang dan garansi',
+        }[section] || 'Analisis lanjutan pelanggan dan kualitas layanan'
+      }
+    >
       <Form
         initialValues={{
           repeat_days: 30,
@@ -457,14 +465,24 @@ const AdvancedAnalysis = () => {
               </>
             ),
           },
-        ]}
+        ].filter((item) => !section || item.key === section)}
         className="mt-3"
+        key={section || 'all'}
       />
-      <QualityWorkflows
-        params={params}
-        reviews={report?.satisfaction?.items || []}
-        candidates={report?.repeat_service?.items || []}
-      />
+      {(!section || ['repeat', 'satisfaction'].includes(section)) && (
+        <QualityWorkflows
+          section={
+            section === 'satisfaction'
+              ? 'complaints'
+              : section === 'repeat'
+                ? 'claims'
+                : undefined
+          }
+          params={params}
+          reviews={report?.satisfaction?.items || []}
+          candidates={report?.repeat_service?.items || []}
+        />
+      )}
     </Card>
   );
 };

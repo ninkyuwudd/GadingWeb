@@ -29,10 +29,8 @@ import {
   DatePicker,
 } from 'antd';
 
-import SlaBilling from './SlaBilling';
-import AdvancedAnalysis from './AdvancedAnalysis';
-import OperationsReport from './OperationsReport';
 import TechnicianLocations from './TechnicianLocations';
+import ReportOverviewCharts from './ReportOverviewCharts';
 
 const statusOptions = [
   { value: 'pending', label: 'Menunggu' },
@@ -48,7 +46,7 @@ const percent = (value) => (value == null ? '-' : `${value}%`);
 const dateTime = (value) =>
   value ? dayjs(value).format('DD-MM-YYYY HH:mm') : '-';
 
-const ExecutiveDashboard = () => {
+const ExecutiveDashboard = ({ section = 'summary' }) => {
   const [form] = Form.useForm();
   const [page, setPage] = useState(1);
   const [downloading, setDownloading] = useState(false);
@@ -247,7 +245,11 @@ const ExecutiveDashboard = () => {
   ];
   return (
     <LayoutContainer>
-      <Card title="Dashboard dan laporan performa HO">
+      <Card
+        title={
+          section === 'summary' ? 'Dashboard HO' : 'Filter laporan performa'
+        }
+      >
         <Form
           form={form}
           layout="vertical"
@@ -330,374 +332,399 @@ const ExecutiveDashboard = () => {
           showIcon
         />
       )}
-      <Card loading={isFetching}>
-        <p>
-          Cutoff: {dateTime(report?.cutoff)}. Order masuk berdasarkan tanggal
-          dibuat; selesai berarti disetujui pelanggan pada atau sebelum cutoff.
-        </p>
-        <Row gutter={[16, 16]}>
-          <Col md={6} xs={12}>
-            <Statistic
-              title="Order masuk"
-              value={report?.summary?.incoming ?? '-'}
-            />
-          </Col>
-          <Col md={6} xs={12}>
-            <Statistic
-              title="Selesai dari order masuk"
-              value={report?.summary?.completed_cohort ?? '-'}
-            />
-          </Col>
-          <Col md={6} xs={12}>
-            <Statistic
-              title="Completion rate"
-              value={percent(report?.summary?.completion_rate)}
-            />
-          </Col>
-          <Col md={6} xs={12}>
-            <Statistic
-              title="Backlog pada cutoff"
-              value={report?.summary?.backlog ?? '-'}
-            />
-          </Col>
-          <Col md={6} xs={12}>
-            <Statistic
-              title="Belum ditangani (order periode)"
-              value={report?.status_counts?.pending ?? '-'}
-            />
-          </Col>
-          <Col md={6} xs={12}>
-            <Statistic
-              title="Sedang berjalan (order periode)"
-              value={report?.status_counts?.processing ?? '-'}
-            />
-          </Col>
-          <Col md={6} xs={12}>
-            <Statistic
-              title="Rata-rata order ke selesai (jam)"
-              value={report?.summary?.avg_resolution_hours ?? '-'}
-            />
-          </Col>
-          <Col md={6} xs={12}>
-            <Statistic
-              title="Pelanggan unik"
-              value={report?.summary?.customers ?? '-'}
-            />
-          </Col>
-          <Col md={6} xs={12}>
-            <Statistic
-              title="Rata-rata order ke diterima admin (jam)"
-              value={report?.summary?.avg_response_hours ?? '-'}
-            />
-          </Col>
-        </Row>
-        <Alert
-          type="info"
-          className="mt-3"
-          message="Pengaturan dan laporan SLA tersedia di bagian SLA, tagihan dan pembayaran"
-          description="Target awal dapat disesuaikan berdasarkan kebijakan masing-masing cabang."
-          showIcon
-        />
-        <Alert
-          type="warning"
-          className="mt-3"
-          message={`Status historis tidak diketahui: ${report?.summary?.unknown_status ?? '-'} work order`}
-          description="Backlog memakai status terakhir yang tercatat sampai cutoff dan tidak memasukkan work order tanpa riwayat status. Completion rate tidak ditampilkan jika status order periode tidak diketahui. Cabang serta penugasan teknisi mengikuti data saat ini; riwayat pemindahan atau penugasan lama belum sepenuhnya tersedia."
-          showIcon
-        />
-      </Card>
-      <Row className="mb-3" gutter={[16, 16]}>
-        <Col lg={12} xs={24}>
-          <Card loading={isFetching} title="Status order dalam periode">
+      {section === 'summary' && (
+        <>
+          <Card loading={isFetching}>
             <p>
-              Status setiap order pada cutoff, termasuk yang belum diketahui.
+              Cutoff: {dateTime(report?.cutoff)}. Order masuk berdasarkan
+              tanggal dibuat; selesai berarti disetujui pelanggan pada atau
+              sebelum cutoff.
             </p>
-            {!isError && statusSeries.some((value) => value > 0) ? (
-              <ReactApexChart
-                options={{
-                  labels: statusLabels,
-                  dataLabels: { enabled: true },
-                  legend: { position: 'bottom' },
-                  chart: { toolbar: { show: false } },
-                  colors: [
-                    '#f6ad55',
-                    '#4299e1',
-                    '#38a169',
-                    '#e53e3e',
-                    '#a0aec0',
-                  ],
-                }}
-                type="donut"
-                height={300}
-                series={statusSeries}
-              />
-            ) : (
-              <Empty
-                description={
-                  isError
-                    ? 'Grafik tidak dapat dimuat'
-                    : 'Tidak ada order pada periode ini'
-                }
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-              />
-            )}
+            <Row gutter={[16, 16]}>
+              <Col md={6} xs={12}>
+                <Statistic
+                  title="Order masuk"
+                  value={report?.summary?.incoming ?? '-'}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Statistic
+                  title="Selesai dari order masuk"
+                  value={report?.summary?.completed_cohort ?? '-'}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Statistic
+                  title="Completion rate"
+                  value={percent(report?.summary?.completion_rate)}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Statistic
+                  title="Backlog pada cutoff"
+                  value={report?.summary?.backlog ?? '-'}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Statistic
+                  title="Belum ditangani (order periode)"
+                  value={report?.status_counts?.pending ?? '-'}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Statistic
+                  title="Sedang berjalan (order periode)"
+                  value={report?.status_counts?.processing ?? '-'}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Statistic
+                  title="Rata-rata order ke selesai (jam)"
+                  value={report?.summary?.avg_resolution_hours ?? '-'}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Statistic
+                  title="Pelanggan unik"
+                  value={report?.summary?.customers ?? '-'}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Statistic
+                  title="Rata-rata order ke diterima admin (jam)"
+                  value={report?.summary?.avg_response_hours ?? '-'}
+                />
+              </Col>
+            </Row>
+            <Alert
+              type="info"
+              className="mt-3"
+              message="Pengaturan dan laporan SLA tersedia melalui menu Laporan → Status & SLA"
+              description="Target awal dapat disesuaikan berdasarkan kebijakan masing-masing cabang."
+              showIcon
+            />
+            <Alert
+              type="warning"
+              className="mt-3"
+              message={`Status historis tidak diketahui: ${report?.summary?.unknown_status ?? '-'} work order`}
+              description="Backlog memakai status terakhir yang tercatat sampai cutoff dan tidak memasukkan work order tanpa riwayat status. Completion rate tidak ditampilkan jika status order periode tidak diketahui. Cabang serta penugasan teknisi mengikuti data saat ini; riwayat pemindahan atau penugasan lama belum sepenuhnya tersedia."
+              showIcon
+            />
           </Card>
-        </Col>
-        <Col lg={12} xs={24}>
-          <Card loading={isFetching} title="Completion rate per cabang">
-            <p>Persentase order masuk periode yang selesai sampai cutoff.</p>
-            {!isError && rateBranches.length ? (
-              <ReactApexChart
-                series={[
-                  {
-                    name: 'Completion rate',
-                    data: rateBranches.map((branch) => branch.completion_rate),
-                  },
-                ]}
-                options={{
-                  colors: ['#3182ce'],
-                  chart: { toolbar: { show: false } },
-                  dataLabels: { formatter: (value) => `${value}%` },
-                  plotOptions: { bar: { borderRadius: 3, horizontal: true } },
-                  xaxis: {
-                    min: 0,
-                    max: 100,
-                    labels: { formatter: (value) => `${value}%` },
-                    categories: rateBranches.map((branch) => branch.name),
-                  },
-                }}
-                type="bar"
-                height={Math.max(300, rateBranches.length * 38)}
-              />
-            ) : (
-              <Empty
-                description={
-                  isError
-                    ? 'Grafik tidak dapat dimuat'
-                    : 'Belum ada persentase yang dapat dihitung'
-                }
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-              />
-            )}
-            <small>
-              Cabang tanpa order atau dengan status historis yang belum lengkap
-              tidak ditampilkan.
-            </small>
-          </Card>
-        </Col>
-      </Row>
-      <Card title="Laporan performa">
-        <Alert
-          type="info"
-          className="mb-3"
-          message="Kategori kerusakan belum tersedia dalam data terstruktur, sehingga peringkat kerusakan belum dapat dihitung."
-          showIcon
-        />
-        <Tabs
-          items={[
-            {
-              key: 'branches',
-              label: 'Kinerja cabang',
-              children: (
-                <>
+          <Row className="mb-3" gutter={[16, 16]}>
+            <Col lg={12} xs={24}>
+              <Card loading={isFetching} title="Status order dalam periode">
+                <p>
+                  Status setiap order pada cutoff, termasuk yang belum
+                  diketahui.
+                </p>
+                {!isError && statusSeries.some((value) => value > 0) ? (
                   <ReactApexChart
                     options={{
-                      yaxis: { decimalsInFloat: 0 },
+                      labels: statusLabels,
+                      dataLabels: { enabled: true },
+                      legend: { position: 'bottom' },
                       chart: { toolbar: { show: false } },
-                      xaxis: {
-                        categories: (report?.branches || []).map(
-                          (branch) => branch.name
-                        ),
-                      },
+                      colors: [
+                        '#f6ad55',
+                        '#4299e1',
+                        '#38a169',
+                        '#e53e3e',
+                        '#a0aec0',
+                      ],
                     }}
+                    type="donut"
+                    height={300}
+                    series={statusSeries}
+                  />
+                ) : (
+                  <Empty
+                    description={
+                      isError
+                        ? 'Grafik tidak dapat dimuat'
+                        : 'Tidak ada order pada periode ini'
+                    }
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  />
+                )}
+              </Card>
+            </Col>
+            <Col lg={12} xs={24}>
+              <Card loading={isFetching} title="Completion rate per cabang">
+                <p>
+                  Persentase order masuk periode yang selesai sampai cutoff.
+                </p>
+                {!isError && rateBranches.length ? (
+                  <ReactApexChart
                     series={[
                       {
-                        name: 'Order masuk',
-                        data: (report?.branches || []).map(
-                          (branch) => branch.incoming
-                        ),
-                      },
-                      {
-                        name: 'Selesai dari order masuk',
-                        data: (report?.branches || []).map(
-                          (branch) => branch.completed
-                        ),
-                      },
-                      {
-                        name: 'Backlog pada cutoff',
-                        data: (report?.branches || []).map(
-                          (branch) => branch.backlog
+                        name: 'Completion rate',
+                        data: rateBranches.map(
+                          (branch) => branch.completion_rate
                         ),
                       },
                     ]}
+                    options={{
+                      colors: ['#3182ce'],
+                      chart: { toolbar: { show: false } },
+                      dataLabels: { formatter: (value) => `${value}%` },
+                      plotOptions: {
+                        bar: { borderRadius: 3, horizontal: true },
+                      },
+                      xaxis: {
+                        min: 0,
+                        max: 100,
+                        labels: { formatter: (value) => `${value}%` },
+                        categories: rateBranches.map((branch) => branch.name),
+                      },
+                    }}
                     type="bar"
-                    height={320}
+                    height={Math.max(300, rateBranches.length * 38)}
                   />
-                  <Table
-                    rowKey="id"
-                    pagination={false}
-                    columns={branchColumns}
-                    scroll={{ x: 'max-content' }}
-                    dataSource={report?.branches || []}
+                ) : (
+                  <Empty
+                    description={
+                      isError
+                        ? 'Grafik tidak dapat dimuat'
+                        : 'Belum ada persentase yang dapat dihitung'
+                    }
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
                   />
-                </>
-              ),
-            },
-            {
-              key: 'technicians',
-              label: 'Produktivitas teknisi',
-              children: (
-                <>
-                  <p>
-                    Menampilkan maksimal 10 teknisi berdasarkan total pekerjaan
-                    selesai dalam periode dan aktif pada cutoff. Penugasan
-                    mengikuti teknisi saat ini.
-                  </p>
-                  {technicianChart.length ? (
+                )}
+                <small>
+                  Cabang tanpa order atau dengan status historis yang belum
+                  lengkap tidak ditampilkan.
+                </small>
+              </Card>
+            </Col>
+          </Row>
+          <ReportOverviewCharts
+            params={params}
+            performance={report}
+            performanceError={isError}
+            performanceLoading={isFetching}
+            hasExtraFilters={!!(technicianId || serviceType || status)}
+          />
+        </>
+      )}
+      {['visits', 'branches', 'machines', 'technicians'].includes(section) && (
+        <Card title="Laporan performa">
+          <Alert
+            type="info"
+            className="mb-3"
+            message="Data cabang dan penugasan teknisi mengikuti kondisi saat ini."
+            showIcon
+          />
+          <Tabs
+            items={[
+              {
+                key: 'branches',
+                label: 'Kinerja cabang',
+                children: (
+                  <>
                     <ReactApexChart
                       options={{
-                        colors: ['#38a169', '#4299e1'],
-                        legend: { position: 'bottom' },
+                        yaxis: { decimalsInFloat: 0 },
                         chart: { toolbar: { show: false } },
-                        plotOptions: { bar: { horizontal: true } },
                         xaxis: {
-                          decimalsInFloat: 0,
-                          categories: technicianChart.map(
-                            (technician) => technician.name
+                          categories: (report?.branches || []).map(
+                            (branch) => branch.name
                           ),
                         },
                       }}
                       series={[
                         {
-                          name: 'Selesai dalam periode',
-                          data: technicianChart.map(
-                            (technician) => technician.completed_in_period
+                          name: 'Order masuk',
+                          data: (report?.branches || []).map(
+                            (branch) => branch.incoming
                           ),
                         },
                         {
-                          name: 'Aktif pada cutoff',
-                          data: technicianChart.map(
-                            (technician) => technician.active_at_cutoff
+                          name: 'Selesai dari order masuk',
+                          data: (report?.branches || []).map(
+                            (branch) => branch.completed
+                          ),
+                        },
+                        {
+                          name: 'Backlog pada cutoff',
+                          data: (report?.branches || []).map(
+                            (branch) => branch.backlog
                           ),
                         },
                       ]}
                       type="bar"
-                      height={Math.max(280, technicianChart.length * 45)}
+                      height={320}
                     />
-                  ) : (
-                    <Empty
-                      image={Empty.PRESENTED_IMAGE_SIMPLE}
-                      description="Tidak ada pekerjaan teknisi untuk ditampilkan"
+                    <Table
+                      rowKey="id"
+                      pagination={false}
+                      columns={branchColumns}
+                      scroll={{ x: 'max-content' }}
+                      dataSource={report?.branches || []}
                     />
-                  )}
-                  <Table
-                    rowKey="id"
-                    columns={technicianColumns}
-                    pagination={{ pageSize: 10 }}
-                    scroll={{ x: 'max-content' }}
-                    dataSource={report?.technicians || []}
-                  />
-                  <h4 className="mt-4">Rincian pekerjaan teknisi</h4>
-                  <p>
-                    Teknisi dan cabang menggunakan penugasan saat ini. Memuat
-                    order dalam periode, yang selesai dalam periode, dan yang
-                    masih terbuka pada cutoff.
-                  </p>
-                  <Table
-                    rowKey="id"
-                    pagination={{ pageSize: 10 }}
-                    scroll={{ x: 'max-content' }}
-                    columns={technicianOrderColumns}
-                    dataSource={report?.technician_orders || []}
-                  />
-                </>
-              ),
-            },
-            {
-              key: 'visits',
-              label: `Kunjungan (${report?.visit_count ?? 0})`,
-              children: (
-                <>
-                  <Alert
-                    type="info"
-                    className="mb-3"
-                    message="Jadwal atau waktu tiba dalam periode. Belum ada check-in berarti waktu tiba belum tercatat."
-                    showIcon
-                  />
-                  <Table
-                    rowKey="id"
-                    columns={visitColumns}
-                    pagination={{ pageSize: 10 }}
-                    scroll={{ x: 'max-content' }}
-                    dataSource={report?.visits || []}
-                  />
-                </>
-              ),
-            },
-            {
-              key: 'machines',
-              label: `Riwayat mesin (${report?.machines?.length ?? 0})`,
-              children: (
-                <>
-                  <Alert
-                    type="info"
-                    className="mb-3"
-                    message="Jumlah berdasarkan order dibuat dalam periode. Kandidat service ulang 30 hari belum tentu klaim garansi. Filter cabang dan teknisi memakai penugasan saat ini."
-                    showIcon
-                  />
-                  <Table
-                    expandable={{
-                      rowExpandable: (machine) => machine.history?.length > 0,
-                      expandedRowRender: (machine) => (
-                        <Table
-                          rowKey="id"
-                          pagination={false}
-                          dataSource={machine.history}
-                          scroll={{ x: 'max-content' }}
-                          columns={machineHistoryColumns}
-                        />
-                      ),
-                    }}
-                    rowKey="id"
-                    columns={machineColumns}
-                    pagination={{ pageSize: 10 }}
-                    scroll={{ x: 'max-content' }}
-                    dataSource={report?.machines || []}
-                  />
-                </>
-              ),
-            },
-          ]}
-        />
-      </Card>
-      <Card title="Detail order masuk sesuai filter">
-        <div className="mb-3">
-          <ServiceExportButton params={detailParams} />
-        </div>
-        <Table
-          pagination={{
-            pageSize: 10,
-            current: page,
-            onChange: setPage,
-            total: workOrders?.total || 0,
-          }}
-          rowKey="id"
-          loading={loadingDetail}
-          columns={detailColumns}
-          scroll={{ x: 'max-content' }}
-          dataSource={workOrders?.data || []}
-        />
-      </Card>
-      <p>
-        Lokasi teknisi adalah data langsung; hanya filter satu cabang yang
-        diterapkan pada tabel lokasi.
-      </p>
-      <TechnicianLocations
-        branchId={branchIds?.length === 1 ? branchIds[0] : undefined}
-      />
-      <AdvancedAnalysis />
-      <SlaBilling />
-      <OperationsReport />
+                  </>
+                ),
+              },
+              {
+                key: 'technicians',
+                label: 'Produktivitas teknisi',
+                children: (
+                  <>
+                    <p>
+                      Menampilkan maksimal 10 teknisi berdasarkan total
+                      pekerjaan selesai dalam periode dan aktif pada cutoff.
+                      Penugasan mengikuti teknisi saat ini.
+                    </p>
+                    {technicianChart.length ? (
+                      <ReactApexChart
+                        options={{
+                          colors: ['#38a169', '#4299e1'],
+                          legend: { position: 'bottom' },
+                          chart: { toolbar: { show: false } },
+                          plotOptions: { bar: { horizontal: true } },
+                          xaxis: {
+                            decimalsInFloat: 0,
+                            categories: technicianChart.map(
+                              (technician) => technician.name
+                            ),
+                          },
+                        }}
+                        series={[
+                          {
+                            name: 'Selesai dalam periode',
+                            data: technicianChart.map(
+                              (technician) => technician.completed_in_period
+                            ),
+                          },
+                          {
+                            name: 'Aktif pada cutoff',
+                            data: technicianChart.map(
+                              (technician) => technician.active_at_cutoff
+                            ),
+                          },
+                        ]}
+                        type="bar"
+                        height={Math.max(280, technicianChart.length * 45)}
+                      />
+                    ) : (
+                      <Empty
+                        image={Empty.PRESENTED_IMAGE_SIMPLE}
+                        description="Tidak ada pekerjaan teknisi untuk ditampilkan"
+                      />
+                    )}
+                    <Table
+                      rowKey="id"
+                      columns={technicianColumns}
+                      pagination={{ pageSize: 10 }}
+                      scroll={{ x: 'max-content' }}
+                      dataSource={report?.technicians || []}
+                    />
+                    <h4 className="mt-4">Rincian pekerjaan teknisi</h4>
+                    <p>
+                      Teknisi dan cabang menggunakan penugasan saat ini. Memuat
+                      order dalam periode, yang selesai dalam periode, dan yang
+                      masih terbuka pada cutoff.
+                    </p>
+                    <Table
+                      rowKey="id"
+                      pagination={{ pageSize: 10 }}
+                      scroll={{ x: 'max-content' }}
+                      columns={technicianOrderColumns}
+                      dataSource={report?.technician_orders || []}
+                    />
+                  </>
+                ),
+              },
+              {
+                key: 'visits',
+                label: `Kunjungan (${report?.visit_count ?? 0})`,
+                children: (
+                  <>
+                    <Alert
+                      type="info"
+                      className="mb-3"
+                      message="Jadwal atau waktu tiba dalam periode. Belum ada check-in berarti waktu tiba belum tercatat."
+                      showIcon
+                    />
+                    <Table
+                      rowKey="id"
+                      columns={visitColumns}
+                      pagination={{ pageSize: 10 }}
+                      scroll={{ x: 'max-content' }}
+                      dataSource={report?.visits || []}
+                    />
+                  </>
+                ),
+              },
+              {
+                key: 'machines',
+                label: `Riwayat mesin (${report?.machines?.length ?? 0})`,
+                children: (
+                  <>
+                    <Alert
+                      type="info"
+                      className="mb-3"
+                      message="Jumlah berdasarkan order dibuat dalam periode. Kandidat service ulang 30 hari belum tentu klaim garansi. Filter cabang dan teknisi memakai penugasan saat ini."
+                      showIcon
+                    />
+                    <Table
+                      expandable={{
+                        rowExpandable: (machine) => machine.history?.length > 0,
+                        expandedRowRender: (machine) => (
+                          <Table
+                            rowKey="id"
+                            pagination={false}
+                            dataSource={machine.history}
+                            scroll={{ x: 'max-content' }}
+                            columns={machineHistoryColumns}
+                          />
+                        ),
+                      }}
+                      rowKey="id"
+                      columns={machineColumns}
+                      pagination={{ pageSize: 10 }}
+                      scroll={{ x: 'max-content' }}
+                      dataSource={report?.machines || []}
+                    />
+                  </>
+                ),
+              },
+            ].filter((item) => item.key === section)}
+            key={section}
+          />
+        </Card>
+      )}
+      {section === 'activity' && (
+        <Card title="Detail order masuk sesuai filter">
+          <div className="mb-3">
+            <ServiceExportButton params={detailParams} />
+          </div>
+          <Table
+            pagination={{
+              pageSize: 10,
+              current: page,
+              onChange: setPage,
+              total: workOrders?.total || 0,
+            }}
+            rowKey="id"
+            loading={loadingDetail}
+            columns={detailColumns}
+            scroll={{ x: 'max-content' }}
+            dataSource={workOrders?.data || []}
+          />
+        </Card>
+      )}
+      {section === 'visits' && (
+        <>
+          <p>
+            Lokasi teknisi adalah data langsung; hanya filter satu cabang yang
+            diterapkan pada tabel lokasi.
+          </p>
+          <TechnicianLocations
+            branchId={branchIds?.length === 1 ? branchIds[0] : undefined}
+          />
+        </>
+      )}
     </LayoutContainer>
   );
 };

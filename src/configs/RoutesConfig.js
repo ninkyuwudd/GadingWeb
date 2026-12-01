@@ -24,6 +24,12 @@ export const publicRoutes = [
 
 export const protectedRoutes = [
   {
+    key: 'reports',
+    meta: { showAccess: true },
+    path: `${APP_PREFIX_PATH}/reports/:section`,
+    component: React.lazy(() => import('views/app-views/reports')),
+  },
+  {
     key: 'dashboard',
     path: `${APP_PREFIX_PATH}/dashboard`,
     meta: {

@@ -51,7 +51,7 @@ const MenuItem = ({ icon, path, title }) => {
   );
 };
 
-const getUserAccessMenu = ({ menuItems, accessMenus }) => {
+const getUserAccessMenu = ({ userType, menuItems, accessMenus }) => {
   const findChildren = (menus) => {
     let children = [];
     _.forEach(menus, (item) => {
@@ -62,7 +62,12 @@ const getUserAccessMenu = ({ menuItems, accessMenus }) => {
         }
       } else {
         let findMenu = _.find(accessMenus, (x) => x.name === item.key);
-        if (findMenu) children.push(item);
+        if (
+          item.alwaysVisible ||
+          (item.superAdminOnly && userType === 'SUPER_ADMIN') ||
+          (!item.superAdminOnly && findMenu)
+        )
+          children.push(item);
       }
     });
     return children;
@@ -76,6 +81,8 @@ const getSideNavMenuItem = (navItem) =>
   navItem.map((nav) => {
     return {
       key: nav.key,
+      alwaysVisible: nav.alwaysVisible,
+      superAdminOnly: nav.superAdminOnly,
       label: (
         <MenuItem
           title={nav.title}
@@ -93,6 +100,8 @@ const getTopNavMenuItem = (navItem) =>
   navItem.map((nav) => {
     return {
       key: nav.key,
+      alwaysVisible: nav.alwaysVisible,
+      superAdminOnly: nav.superAdminOnly,
       label: (
         <MenuItem
           icon={nav.icon}
@@ -115,15 +124,15 @@ const SideNavContent = (props) => {
   const accessMenus = (user?.roles?.[0] || user?.role)?.access_menus;
 
   const newMenuItems = useMemo(
-    () => getUserAccessMenu({ menuItems, accessMenus }),
-    [accessMenus, menuItems]
+    () => getUserAccessMenu({ menuItems, accessMenus, userType: user?.type }),
+    [accessMenus, menuItems, user?.type]
   );
 
   return (
     <Menu
       mode="inline"
       items={newMenuItems}
-      defaultSelectedKeys={[routeInfo?.key]}
+      selectedKeys={[routeInfo?.key]}
       style={{ height: '100%', borderInlineEnd: 0 }}
       defaultOpenKeys={setDefaultOpen(routeInfo?.key)}
       className={hideGroupTitle ? 'hide-group-title' : ''}
@@ -141,8 +150,8 @@ const TopNavContent = () => {
   const accessMenus = (user?.roles?.[0] || user?.role)?.access_menus;
 
   const newMenuItems = useMemo(
-    () => getUserAccessMenu({ menuItems, accessMenus }),
-    [accessMenus, menuItems]
+    () => getUserAccessMenu({ menuItems, accessMenus, userType: user?.type }),
+    [accessMenus, menuItems, user?.type]
   );
 
   return (

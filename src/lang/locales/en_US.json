@@ -1,4 +1,20 @@
 {
+  "pages": {
+    "dashboard": "Dashboard",
+    "reports": "Reports",
+    "reportActivity": "Service Activity",
+    "reportBranches": "Branch Performance",
+    "reportTechnicians": "Technician Productivity",
+    "reportVisits": "Technician Visits",
+    "reportMachines": "Machine Service History",
+    "reportCustomers": "Customer Data",
+    "reportIssues": "Issue Types",
+    "reportSatisfaction": "Customer Satisfaction",
+    "reportRepeat": "Repeat Service & Warranty",
+    "reportSla": "Status & SLA",
+    "reportBilling": "Invoices & Payments",
+    "reportSystem": "System Activity"
+  },
   "sidenav": {
     "dashboard": "Dashboard"
   }

@@ -34,7 +34,7 @@ const eventLabels = {
 const formatDate = (value) =>
   value ? dayjs(value).format('DD-MM-YYYY HH:mm') : '-';
 
-const OperationsReport = () => {
+const OperationsReport = ({ section }) => {
   const [form] = Form.useForm();
   const [editForm] = Form.useForm();
   const [period] = useState(() => [dayjs().startOf('month'), dayjs()]);
@@ -150,7 +150,15 @@ const OperationsReport = () => {
     { title: 'Rincian', dataIndex: 'detail' },
   ];
   return (
-    <Card title="Laporan kerusakan dan aktivitas sistem">
+    <Card
+      title={
+        section === 'issues'
+          ? 'Laporan jenis kerusakan'
+          : section === 'activity'
+            ? 'Laporan aktivitas sistem'
+            : 'Laporan kerusakan dan aktivitas sistem'
+      }
+    >
       <Form
         onValuesChange={() => {
           setIssuePage(1);
@@ -298,7 +306,8 @@ const OperationsReport = () => {
               </>
             ),
           },
-        ]}
+        ].filter((item) => !section || item.key === section)}
+        key={section || 'all'}
       />
       <Modal
         onOk={save}
