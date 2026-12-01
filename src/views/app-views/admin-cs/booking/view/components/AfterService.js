@@ -307,7 +307,6 @@ const AfterService = ({ data = {}, reftechBooking }) => {
       onFinish={onFinish}
       hideRequiredMark={readOnly}
     >
-      <h4 className="text-primary">After Service</h4>
       <Form.Item
         name="description"
         rules={FORM_RULES.REQUIRED}

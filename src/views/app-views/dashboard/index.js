@@ -19,6 +19,7 @@ import { useGetDashboardAnalytic } from 'services/api/dashboard';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 import SelectBranch from 'components/shared-components/Select/SelectBranch';
 
+import QualityWorkflows from './components/QualityWorkflows';
 import ExecutiveDashboard from './components/ExecutiveDashboard';
 import TechnicianLocations from './components/TechnicianLocations';
 
@@ -490,6 +491,18 @@ const LegacyDashboard = () => {
         </Col>
       </Row>
       <TechnicianLocations branchId={branchId} />
+      {['ADMIN', 'HEAD_TECH'].includes(userType) && (
+        <Card className="mt-3" title="Komplain dan garansi">
+          <QualityWorkflows
+            params={{
+              branch_ids: branchId ? [branchId] : undefined,
+              date_to: dateTo || dayjs().format('YYYY-MM-DD'),
+              date_from:
+                dateFrom || dayjs().startOf('month').format('YYYY-MM-DD'),
+            }}
+          />
+        </Card>
+      )}
     </LayoutContainer>
   );
 };

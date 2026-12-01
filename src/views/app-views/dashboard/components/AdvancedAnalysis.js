@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import ReactApexChart from 'react-apexcharts';
 
 import dayjs from 'dayjs';
+import { useSearchUser } from 'services/api/user';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import SelectBranch from 'components/shared-components/Select/SelectBranch';
 import {
@@ -25,6 +26,8 @@ import {
   DatePicker,
 } from 'antd';
 
+import QualityWorkflows from './QualityWorkflows';
+
 const displayDate = (value) =>
   value ? dayjs(value).format('DD-MM-YYYY HH:mm') : '-';
 
@@ -32,15 +35,23 @@ const AdvancedAnalysis = () => {
   const [form] = Form.useForm();
   const [initialPeriod] = useState(() => [dayjs().startOf('month'), dayjs()]);
   const [downloading, setDownloading] = useState(false);
+  const [technicianSearch, setTechnicianSearch] = useState('');
   const period = Form.useWatch('period', form) || initialPeriod;
   const branches = Form.useWatch('branch_ids', form);
   const repeatDays = Form.useWatch('repeat_days', form) || 30;
   const inactiveDays = Form.useWatch('inactive_days', form) || 90;
+  const reviewTechnician = Form.useWatch('review_technician_id', form);
+  const reviewRating = Form.useWatch('review_rating', form);
+  const { data: technicianData } = useSearchUser({
+    params: { type: 'TECH', keyword: technicianSearch || undefined },
+  });
   const params = {
     repeat_days: repeatDays,
     inactive_days: inactiveDays,
+    review_rating: reviewRating || undefined,
     date_to: period?.[1]?.format('YYYY-MM-DD'),
     date_from: period?.[0]?.format('YYYY-MM-DD'),
+    review_technician_id: reviewTechnician || undefined,
     branch_ids: branches?.length ? branches : undefined,
   };
   const { data, isError, isFetching } = useAdvancedReport(params);
@@ -125,11 +136,14 @@ const AdvancedAnalysis = () => {
     { title: 'Booking', dataIndex: 'booking_code' },
     { dataIndex: 'branch', title: 'Cabang saat ini' },
     { title: 'Pelanggan', dataIndex: 'customer' },
+    { dataIndex: 'technician', title: 'Teknisi saat ini' },
     {
       title: 'Rating',
       dataIndex: 'rating',
       render: (value) =>
-        value == null ? 'Tidak valid / tidak diisi' : `${value}/5`,
+        value == null
+          ? 'Tidak valid / tidak diisi'
+          : `${value}/5${value <= 2 ? ' · Perlu ditinjau' : ''}`,
     },
     { title: 'Ulasan', dataIndex: 'review', render: (value) => value || '-' },
   ];
@@ -176,6 +190,9 @@ const AdvancedAnalysis = () => {
                   { value: 30, label: '30 hari' },
                   { value: 60, label: '60 hari' },
                   { value: 90, label: '90 hari' },
+                  { value: 180, label: '180 hari' },
+                  { value: 365, label: '365 hari' },
+                  { value: 3650, label: '10 tahun' },
                 ]}
               />
             </Form.Item>
@@ -191,6 +208,36 @@ const AdvancedAnalysis = () => {
                   { value: 180, label: '180 hari' },
                   { value: 365, label: '365 hari' },
                 ]}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row gutter={16}>
+          <Col md={8} xs={24}>
+            <Form.Item
+              name="review_technician_id"
+              label="Teknisi untuk filter review"
+            >
+              <Select
+                options={(technicianData?.data_body?.users || []).map((u) => ({
+                  value: u.id,
+                  label: u.name,
+                }))}
+                filterOption={false}
+                onSearch={setTechnicianSearch}
+                showSearch
+                allowClear
+              />
+            </Form.Item>
+          </Col>
+          <Col md={8} xs={24}>
+            <Form.Item name="review_rating" label="Rating review">
+              <Select
+                options={[1, 2, 3, 4, 5].map((value) => ({
+                  value,
+                  label: `${value} bintang`,
+                }))}
+                allowClear
               />
             </Form.Item>
           </Col>
@@ -376,6 +423,29 @@ const AdvancedAnalysis = () => {
                     Rating pecahan: {report.satisfaction.fractional_ratings}.
                   </p>
                 )}
+                <h4>Rating per cabang saat ini</h4>
+                <Table
+                  columns={[
+                    { title: 'Cabang', dataIndex: 'name' },
+                    { dataIndex: 'count', title: 'Jumlah rating' },
+                    { title: 'Rata-rata', dataIndex: 'average' },
+                  ]}
+                  rowKey="id"
+                  pagination={{ pageSize: 5 }}
+                  dataSource={report?.satisfaction?.by_branch || []}
+                />
+                <h4 className="mt-3">Rating per teknisi saat ini</h4>
+                <Table
+                  columns={[
+                    { title: 'Teknisi', dataIndex: 'name' },
+                    { dataIndex: 'count', title: 'Jumlah rating' },
+                    { title: 'Rata-rata', dataIndex: 'average' },
+                  ]}
+                  rowKey="id"
+                  pagination={{ pageSize: 5 }}
+                  dataSource={report?.satisfaction?.by_technician || []}
+                />
+                <h4 className="mt-3">Rincian review</h4>
                 <Table
                   rowKey="id"
                   loading={isFetching}
@@ -390,12 +460,10 @@ const AdvancedAnalysis = () => {
         ]}
         className="mt-3"
       />
-      <Alert
-        type="info"
-        className="mt-3"
-        message="Garansi, komplain, pendapatan dan maintenance berkala"
-        description="Belum ditampilkan sebagai angka karena masa garansi, status penanganan komplain, sumber pembayaran, dan aturan jadwal maintenance belum tersedia atau belum disepakati."
-        showIcon
+      <QualityWorkflows
+        params={params}
+        reviews={report?.satisfaction?.items || []}
+        candidates={report?.repeat_service?.items || []}
       />
     </Card>
   );

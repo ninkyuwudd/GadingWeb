@@ -33,6 +33,30 @@ export const exportAdvancedReport = (params) =>
     responseType: 'blob',
   });
 
+export const useQualityWorkflows = (params) =>
+  useQuery({
+    queryKey: ['quality-workflows', params],
+    enabled: !!params.date_from && !!params.date_to,
+    queryFn: () => service.get('/api/v1/admin/quality-workflows', { params }),
+  });
+export const createQualityComplaint = (body) =>
+  service.post('/api/v1/admin/quality-workflows/complaints', body);
+export const updateQualityComplaint = (id, body) =>
+  service.put(`/api/v1/admin/quality-workflows/complaints/${id}`, body);
+export const createWarrantyClaim = (body) =>
+  service.post('/api/v1/admin/quality-workflows/claims', body);
+export const updateWarrantyPolicy = (body) =>
+  service.put('/api/v1/admin/quality-workflows/warranty-policy', body);
+export const decideWarrantyClaim = (id, body) =>
+  service.put(`/api/v1/admin/quality-workflows/claims/${id}`, body);
+export const getQualityHistory = (type, id) =>
+  service.get(`/api/v1/admin/quality-workflows/${type}/${id}/history`);
+export const exportQualityWorkflows = (params) =>
+  service.get('/api/v1/admin/quality-workflows/export', {
+    params,
+    responseType: 'blob',
+  });
+
 export const useOperationsReport = (params) =>
   useQuery({
     queryKey: ['operations-report', params],
