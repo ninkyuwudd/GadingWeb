@@ -37,9 +37,9 @@ const Routes = () => {
         <Route
           element={
             <AppRoute
-              blankLayout
               routeKey={route.key}
               component={route.component}
+              blankLayout
             />
           }
           key={route.path}

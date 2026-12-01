@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 
 import { ANDROID_APK_FILE, IOS_MANIFEST_FILE } from 'configs/AppConfig';
 
@@ -111,8 +111,8 @@ const FAQS = [
 
 const ICON_PATHS = {
   plus: <path d="M12 5v14M5 12h14" />,
-  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   close: <path d="M7 7l10 10M17 7L7 17" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   play: <path d="M8 5.5v13l10.5-6.5L8 5.5z" />,
   download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
   history: (
@@ -133,16 +133,16 @@ const ICON_PATHS = {
       <circle r="3.5" cx="12" cy="13" />
     </>
   ),
-  pin: (
-    <>
-      <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
-      <circle r="2.5" cx="12" cy="10" />
-    </>
-  ),
   calendar: (
     <>
       <rect x="4" y="5" rx="2" width="16" height="15" />
       <path d="M8 3v4M16 3v4M4 10h16" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+      <circle r="2.5" cx="12" cy="10" />
     </>
   ),
 };
@@ -189,8 +189,8 @@ const StoreButton = ({
     return (
       <a
         href={url}
-        download
         className={`dl-store dl-store--${variant}`}
+        download
       >
         <Icon name="download" />
         <span>{label}</span>
@@ -224,17 +224,17 @@ const getIosInstallUrl = () => {
 const StoreButtons = () => (
   <div className="dl-store-row">
     <StoreButton
-      download
       icon="download"
       store="Android"
       url={ANDROID_APK_FILE}
       label="Unduh untuk Android"
+      download
     />
     <StoreButton
       icon="phone"
       store="iPhone"
-      url={getIosInstallUrl()}
       variant="secondary"
+      url={getIosInstallUrl()}
       label="Unduh untuk iPhone"
     />
   </div>
@@ -340,7 +340,7 @@ const TaglineReveal = ({ reducedMotion }) => {
       <div className="dl-container">
         <p className="dl-tagline__text">
           {words.map((word, index) => (
-            <span key={`${word}-${index}`} className="dl-word">
+            <span className="dl-word" key={`${word}-${index}`}>
               {word}{' '}
             </span>
           ))}
@@ -440,7 +440,7 @@ const DownloadPage = () => {
       </a>
 
       <header className="dl-nav-wrap">
-        <nav aria-label="Navigasi utama" className="dl-nav">
+        <nav className="dl-nav" aria-label="Navigasi utama">
           <a href="#top" className="dl-nav__logo">
             <img
               height="32"
