@@ -29,6 +29,7 @@ import {
   DatePicker,
 } from 'antd';
 
+import SlaBilling from './SlaBilling';
 import AdvancedAnalysis from './AdvancedAnalysis';
 import OperationsReport from './OperationsReport';
 import TechnicianLocations from './TechnicianLocations';
@@ -393,8 +394,8 @@ const ExecutiveDashboard = () => {
         <Alert
           type="info"
           className="mt-3"
-          message="SLA belum dikonfigurasi"
-          description="Target dan aturan jam SLA diperlukan sebelum kepatuhan atau keterlambatan dapat dihitung."
+          message="Pengaturan dan laporan SLA tersedia di bagian SLA, tagihan dan pembayaran"
+          description="Target awal dapat disesuaikan berdasarkan kebijakan masing-masing cabang."
           showIcon
         />
         <Alert
@@ -695,6 +696,7 @@ const ExecutiveDashboard = () => {
         branchId={branchIds?.length === 1 ? branchIds[0] : undefined}
       />
       <AdvancedAnalysis />
+      <SlaBilling />
       <OperationsReport />
     </LayoutContainer>
   );

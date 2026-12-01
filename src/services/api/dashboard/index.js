@@ -57,6 +57,30 @@ export const exportQualityWorkflows = (params) =>
     responseType: 'blob',
   });
 
+export const useSlaBilling = (params) =>
+  useQuery({
+    queryKey: ['sla-billing', params],
+    enabled: !!params.date_from && !!params.date_to,
+    queryFn: () => service.get('/api/v1/admin/sla-billing', { params }),
+  });
+export const saveSlaPolicy = (body) =>
+  service.post('/api/v1/admin/sla-billing/policies', body);
+export const addSlaHoliday = (body) =>
+  service.post('/api/v1/admin/sla-billing/holidays', body);
+export const removeSlaHoliday = (id) =>
+  service.delete(`/api/v1/admin/sla-billing/holidays/${id}`);
+export const issueServiceInvoice = (body) =>
+  service.post('/api/v1/admin/sla-billing/invoices', body);
+export const recordServicePayment = (id, body) =>
+  service.post(`/api/v1/admin/sla-billing/invoices/${id}/payments`, body);
+export const voidBillingEntry = (type, id, body) =>
+  service.post(`/api/v1/admin/sla-billing/${type}/${id}/void`, body);
+export const exportSlaBilling = (params) =>
+  service.get('/api/v1/admin/sla-billing/export', {
+    params,
+    responseType: 'blob',
+  });
+
 export const useOperationsReport = (params) =>
   useQuery({
     queryKey: ['operations-report', params],
