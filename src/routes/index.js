@@ -4,7 +4,11 @@ import { Route, Navigate, Routes as RouterRoutes } from 'react-router-dom';
 
 import _ from 'lodash';
 import { AUTHENTICATED_ENTRY } from 'configs/AppConfig';
-import { publicRoutes, protectedRoutes } from 'configs/RoutesConfig';
+import {
+  openRoutes,
+  publicRoutes,
+  protectedRoutes,
+} from 'configs/RoutesConfig';
 
 import AppRoute from './AppRoute';
 import PublicRoute from './PublicRoute';
@@ -29,6 +33,19 @@ const Routes = () => {
   const newProtectedRoutes = getProtectedRoutes();
   return (
     <RouterRoutes>
+      {openRoutes.map((route) => (
+        <Route
+          element={
+            <AppRoute
+              blankLayout
+              routeKey={route.key}
+              component={route.component}
+            />
+          }
+          key={route.path}
+          path={route.path}
+        />
+      ))}
       <Route path="/" element={<ProtectedRoute />}>
         <Route
           path="/"

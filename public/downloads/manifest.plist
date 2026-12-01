@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>items</key>
+  <array>
+    <dict>
+      <key>assets</key>
+      <array>
+        <dict>
+          <key>kind</key>
+          <string>software-package</string>
+          <!-- Wajib URL https lengkap ke file IPA -->
+          <key>url</key>
+          <string>https://gadingmurni.grafikapro.id/downloads/gading-murni.ipa</string>
+        </dict>
+      </array>
+      <key>metadata</key>
+      <dict>
+        <!-- Samakan dengan Bundle Identifier aplikasi iOS -->
+        <key>bundle-identifier</key>
+        <string>GANTI.dengan.bundle.id</string>
+        <!-- Samakan dengan versi aplikasi (CFBundleShortVersionString) -->
+        <key>bundle-version</key>
+        <string>1.0.0</string>
+        <key>kind</key>
+        <string>software</string>
+        <key>title</key>
+        <string>Gading Murni</string>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>

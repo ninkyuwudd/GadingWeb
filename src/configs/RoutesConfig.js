@@ -22,6 +22,15 @@ export const publicRoutes = [
   },
 ];
 
+// Bisa dibuka siapa saja, baik sudah login maupun belum
+export const openRoutes = [
+  {
+    key: 'download',
+    path: '/download',
+    component: React.lazy(() => import('views/public-views/download')),
+  },
+];
+
 export const protectedRoutes = [
   {
     key: 'reports',
