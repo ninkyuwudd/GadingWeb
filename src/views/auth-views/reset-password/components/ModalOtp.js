@@ -142,8 +142,8 @@ const ModalOtpTransaction = ({
             </p>
           </div>
           <div
-            className="mt-3 d-flex justify-content-center align-center"
             onPaste={onPasteOtp}
+            className="mt-3 d-flex justify-content-center align-center"
           >
             <Form.Item
               rules={[

@@ -1,11 +1,16 @@
-import React, { useMemo, useRef, useState, useEffect } from 'react';
+import React, { useRef, useMemo, useState, useEffect } from 'react';
+import {
+  useMap,
+  Tooltip,
+  TileLayer,
+  MapContainer,
+  CircleMarker,
+} from 'react-leaflet';
 
 import dayjs from 'dayjs';
-import GoogleMapReact from 'google-map-react';
 import service from 'auth/FetchInterceptor';
 import { useQuery } from '@tanstack/react-query';
-import { GOOGLE_MAPS_API_KEY } from 'configs/AppConfig';
-import { EnvironmentFilled, ReloadOutlined } from '@ant-design/icons';
+import { ReloadOutlined } from '@ant-design/icons';
 import {
   Row,
   Col,
@@ -15,22 +20,30 @@ import {
   Alert,
   Badge,
   Button,
-  Tooltip,
   Typography,
 } from 'antd';
 
+import 'leaflet/dist/leaflet.css';
+
+// Free OpenStreetMap tiles: no account or API key needed. Fine for an
+// internal page; attribution to OpenStreetMap contributors is required.
+const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
 // Indonesia, used until there is at least one technician position.
-const DEFAULT_CENTER = { lat: -2.44565, lng: 117.8888 };
+const DEFAULT_CENTER = [-2.44565, 117.8888];
 const DEFAULT_ZOOM = 5;
+const FOCUS_ZOOM = 15;
 const FRESH_MINUTES = 30;
 const STALE_MINUTES = 180;
 
 const freshness = (recordedAt) => {
   if (!recordedAt) return { color: '#bfbfbf', label: 'Belum ada lokasi' };
   const minutes = dayjs().diff(dayjs(recordedAt), 'minute');
-  if (minutes < FRESH_MINUTES) return { color: '#52c41a', label: 'Baru' };
+  if (minutes < FRESH_MINUTES) return { label: 'Baru', color: '#52c41a' };
   if (minutes < STALE_MINUTES) return { color: '#fa8c16', label: 'Agak lama' };
-  return { color: '#8c8c8c', label: 'Lama' };
+  return { label: 'Lama', color: '#8c8c8c' };
 };
 
 const timeAgo = (recordedAt) => {
@@ -62,35 +75,31 @@ const MarkerTooltip = ({ technician }) => (
   </div>
 );
 
-// google-map-react positions children by their lat/lng props.
-const TechnicianMarker = ({ technician, highlighted }) => (
-  <Tooltip
-    title={<MarkerTooltip technician={technician} />}
-    open={highlighted || undefined}
-  >
-    <div
-      style={{
-        cursor: 'pointer',
-        position: 'absolute',
-        transform: 'translate(-50%, -100%)',
-      }}
-    >
-      <EnvironmentFilled
-        style={{
-          fontSize: highlighted ? 40 : 32,
-          color: freshness(technician.recorded_at).color,
-          filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.35))',
-        }}
-      />
-    </div>
-  </Tooltip>
-);
+// Fit the map to all technicians when the set of technicians changes
+// (first load, branch filter), not on every 30-second refresh.
+const FitToTechnicians = ({ located }) => {
+  const map = useMap();
+  const locatedKey = located.map((item) => item.technician_id).join(',');
+  useEffect(() => {
+    if (!located.length) return;
+    if (located.length === 1) {
+      map.setView([located[0].latitude, located[0].longitude], FOCUS_ZOOM);
+      return;
+    }
+    map.fitBounds(
+      located.map((item) => [item.latitude, item.longitude]),
+      { padding: [40, 40] }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, locatedKey]);
+  return null;
+};
 
 const TechnicianMap = ({ branchId }) => {
   const mapRef = useRef(null);
   const [selectedId, setSelectedId] = useState(null);
 
-  const { data, isError, isFetching, refetch, dataUpdatedAt } = useQuery({
+  const { data, isError, refetch, isFetching, dataUpdatedAt } = useQuery({
     refetchInterval: 30000,
     queryKey: ['technician-latest-locations', branchId],
     queryFn: () =>
@@ -111,51 +120,31 @@ const TechnicianMap = ({ branchId }) => {
     [technicians]
   );
 
-  // Fit the map to all technicians when the set of technicians changes
-  // (first load, branch filter), not on every 30-second refresh.
-  const locatedKey = located.map((item) => item.technician_id).join(',');
-  const fitToTechnicians = () => {
-    const { map, maps } = mapRef.current || {};
-    if (!map || !maps || !located.length) return;
-    if (located.length === 1) {
-      map.setCenter({ lat: located[0].latitude, lng: located[0].longitude });
-      map.setZoom(14);
-      return;
-    }
-    const bounds = new maps.LatLngBounds();
-    located.forEach((item) =>
-      bounds.extend({ lat: item.latitude, lng: item.longitude })
-    );
-    map.fitBounds(bounds, 60);
-  };
-  useEffect(() => {
-    fitToTechnicians();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locatedKey]);
-
   const focusTechnician = (technician) => {
     setSelectedId(technician.technician_id);
-    const { map } = mapRef.current || {};
+    const map = mapRef.current;
     if (map && technician.latitude != null) {
-      map.panTo({ lat: technician.latitude, lng: technician.longitude });
-      if (map.getZoom() < 14) map.setZoom(14);
+      map.setView(
+        [technician.latitude, technician.longitude],
+        Math.max(map.getZoom(), FOCUS_ZOOM)
+      );
     }
   };
 
   return (
     <Card
-      className="mb-4"
-      title="Lokasi Teknisi"
       extra={
         <Button
           size="small"
-          icon={<ReloadOutlined />}
           loading={isFetching}
+          icon={<ReloadOutlined />}
           onClick={() => refetch()}
         >
           Muat ulang
         </Button>
       }
+      className="mb-4"
+      title="Lokasi Teknisi"
     >
       <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
         Posisi terakhir yang dikirim teknisi saat foto mulai kerja atau saat
@@ -168,81 +157,84 @@ const TechnicianMap = ({ branchId }) => {
       </Typography.Paragraph>
       {isError && (
         <Alert
-          showIcon
           type="error"
           className="mb-3"
           message="Lokasi teknisi tidak dapat dimuat."
+          showIcon
         />
       )}
       <Row gutter={[16, 16]}>
         <Col xl={16} span={24}>
           <div
             style={{
+              zIndex: 0,
               height: 420,
               width: '100%',
               borderRadius: 10,
               overflow: 'hidden',
+              position: 'relative',
             }}
           >
-            {GOOGLE_MAPS_API_KEY ? (
-              <GoogleMapReact
-                bootstrapURLKeys={{ key: GOOGLE_MAPS_API_KEY }}
-                defaultCenter={DEFAULT_CENTER}
-                defaultZoom={DEFAULT_ZOOM}
-                yesIWantToUseGoogleMapApiInternals
-                onGoogleApiLoaded={({ map, maps }) => {
-                  mapRef.current = { map, maps };
-                  fitToTechnicians();
-                }}
-                onChildClick={(key) => setSelectedId(key)}
-              >
-                {located.map((item) => (
-                  <TechnicianMarker
-                    key={item.technician_id}
-                    lat={item.latitude}
-                    lng={item.longitude}
-                    technician={item}
-                    highlighted={selectedId === item.technician_id}
-                  />
-                ))}
-              </GoogleMapReact>
-            ) : (
-              <Alert
-                showIcon
-                type="warning"
-                style={{ height: '100%' }}
-                message="Peta belum dikonfigurasi"
-                description="Isi REACT_APP_GOOGLE_MAPS_API_KEY di file .env web, lalu jalankan ulang atau build ulang aplikasi web. Daftar lokasi teknisi tetap tersedia di samping."
-              />
-            )}
+            <MapContainer
+              ref={mapRef}
+              zoom={DEFAULT_ZOOM}
+              center={DEFAULT_CENTER}
+              style={{ width: '100%', height: '100%' }}
+              scrollWheelZoom
+            >
+              <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
+              <FitToTechnicians located={located} />
+              {located.map((item) => {
+                const highlighted = selectedId === item.technician_id;
+                const { color } = freshness(item.recorded_at);
+                return (
+                  <CircleMarker
+                    eventHandlers={{
+                      click: () => setSelectedId(item.technician_id),
+                    }}
+                    pathOptions={{
+                      weight: 2,
+                      color: '#ffffff',
+                      fillColor: color,
+                      fillOpacity: 0.95,
+                    }}
+                    radius={highlighted ? 12 : 9}
+                    center={[item.latitude, item.longitude]}
+                    key={`${item.technician_id}-${highlighted}`}
+                  >
+                    <Tooltip
+                      direction="top"
+                      offset={[0, -10]}
+                      permanent={highlighted}
+                    >
+                      <MarkerTooltip technician={item} />
+                    </Tooltip>
+                  </CircleMarker>
+                );
+              })}
+            </MapContainer>
           </div>
           <div className="mt-2" style={{ fontSize: 12 }}>
             <Badge color="#52c41a" text={`< ${FRESH_MINUTES} menit`} />
             <Badge
-              className="ml-3"
               color="#fa8c16"
+              className="ml-3"
               text={`< ${STALE_MINUTES / 60} jam`}
             />
             <Badge
-              className="ml-3"
               color="#8c8c8c"
+              className="ml-3"
               text={`> ${STALE_MINUTES / 60} jam`}
             />
           </div>
         </Col>
         <Col xl={8} span={24}>
           <List
-            size="small"
-            loading={isFetching && !data}
-            dataSource={technicians}
-            locale={{ emptyText: 'Belum ada teknisi di cabang ini' }}
-            style={{ maxHeight: 440, overflow: 'auto' }}
             renderItem={(item) => {
               const state = freshness(item.recorded_at);
               const hasLocation = item.latitude != null;
               return (
                 <List.Item
-                  onClick={() => hasLocation && focusTechnician(item)}
                   style={{
                     cursor: hasLocation ? 'pointer' : 'default',
                     background:
@@ -250,6 +242,7 @@ const TechnicianMap = ({ branchId }) => {
                         ? 'rgba(0,0,0,0.04)'
                         : undefined,
                   }}
+                  onClick={() => hasLocation && focusTechnician(item)}
                 >
                   <List.Item.Meta
                     title={
@@ -265,7 +258,7 @@ const TechnicianMap = ({ branchId }) => {
                             : 'Belum pernah mengirim lokasi'}
                         </div>
                         {item.active_services?.map((service_) => (
-                          <Tag key={service_.service_id} className="mt-1">
+                          <Tag className="mt-1" key={service_.service_id}>
                             {service_.booking_code}
                           </Tag>
                         ))}
@@ -275,6 +268,11 @@ const TechnicianMap = ({ branchId }) => {
                 </List.Item>
               );
             }}
+            size="small"
+            dataSource={technicians}
+            loading={isFetching && !data}
+            style={{ maxHeight: 440, overflow: 'auto' }}
+            locale={{ emptyText: 'Belum ada teknisi di cabang ini' }}
           />
         </Col>
       </Row>

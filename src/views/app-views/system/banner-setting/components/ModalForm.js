@@ -59,9 +59,9 @@ const ModalForm = ({ open, onClose, selected, isEditing, onSuccess }) => {
   const onFinish = (values) => {
     const body = {
       title: values.title || null,
-      link_url: values.link_url || null,
-      image: values.image?.[0]?.name,
       is_active: !!values.is_active,
+      image: values.image?.[0]?.name,
+      link_url: values.link_url || null,
       ...(values.sort_order != null ? { sort_order: values.sort_order } : {}),
     };
     if (isEditing) {
@@ -73,8 +73,6 @@ const ModalForm = ({ open, onClose, selected, isEditing, onSuccess }) => {
 
   return (
     <Modal
-      open={open}
-      onCancel={onClose}
       title={
         <div className="text-primary">
           {isEditing ? 'Ubah' : 'Tambah'} Banner
@@ -94,6 +92,8 @@ const ModalForm = ({ open, onClose, selected, isEditing, onSuccess }) => {
           Simpan
         </Button>,
       ]}
+      open={open}
+      onCancel={onClose}
     >
       <Form
         form={form}
@@ -111,12 +111,17 @@ const ModalForm = ({ open, onClose, selected, isEditing, onSuccess }) => {
           <UploadAvatarImage maxFiles={1} />
         </Form.Item>
         <Form.Item name="title" label="Judul (opsional)">
-          <Input placeholder="Misal: Promo service akhir tahun" maxLength={120} />
+          <Input maxLength={120} placeholder="Misal: Promo service akhir tahun" />
         </Form.Item>
         <Form.Item
+          rules={[
+            {
+              type: 'url',
+              message: 'Link harus berupa URL lengkap, misal https://...',
+            },
+          ]}
           name="link_url"
           label="Link (opsional)"
-          rules={[{ type: 'url', message: 'Link harus berupa URL lengkap, misal https://...' }]}
         >
           <Input placeholder="https://..." />
         </Form.Item>
@@ -127,7 +132,7 @@ const ModalForm = ({ open, onClose, selected, isEditing, onSuccess }) => {
         >
           <InputNumber min={0} style={{ width: '100%' }} />
         </Form.Item>
-        <Form.Item name="is_active" label="Status" valuePropName="checked">
+        <Form.Item label="Status" name="is_active" valuePropName="checked">
           <Switch checkedChildren="Aktif" unCheckedChildren="Tidak Aktif" />
         </Form.Item>
       </Form>

@@ -28,7 +28,7 @@ const BannerSetting = () => {
   const { open, onOpen, onClose, selected, isEditing, onSelected } =
     useSelectedDisclosure();
 
-  const { data, isFetching, refetch } = useGetBanners();
+  const { data, refetch, isFetching } = useGetBanners();
   const banners = data?.data_body?.banners ?? [];
 
   const { mutate: updateBanner, isPending: isPendingToggle } =
@@ -48,20 +48,20 @@ const BannerSetting = () => {
 
   const columns = [
     {
+      width: 80,
       title: 'Urutan',
       dataIndex: 'sort_order',
-      width: 80,
     },
     {
+      width: 200,
       title: 'Gambar',
       dataIndex: 'image_url',
-      width: 200,
       render: (url) => (
         <Image
           src={url}
           width={180}
           height={70}
-          style={{ objectFit: 'cover', borderRadius: 6 }}
+          style={{ borderRadius: 6, objectFit: 'cover' }}
         />
       ),
     },
@@ -83,32 +83,32 @@ const BannerSetting = () => {
         ),
     },
     {
+      width: 90,
       title: 'Aktif',
       dataIndex: 'is_active',
-      width: 90,
       render: (value, row) => (
         <Switch
-          checked={!!value}
-          loading={isPendingToggle}
           onChange={(checked) =>
             updateBanner({ id: row.id, body: { is_active: checked } })
           }
+          checked={!!value}
+          loading={isPendingToggle}
         />
       ),
     },
     {
-      title: 'Aksi',
       width: 140,
+      title: 'Aksi',
       render: (row) => (
         <Space>
           <a onClick={() => onSelected(row)}>Ubah</a>
           <Popconfirm
-            title="Hapus banner ini?"
-            description="Banner akan hilang dari aplikasi."
             okText="Hapus"
             cancelText="Batal"
+            title="Hapus banner ini?"
             okButtonProps={{ danger: true }}
             onConfirm={() => deleteBanner({ id: row.id })}
+            description="Banner akan hilang dari aplikasi."
           >
             <a className="text-danger">Hapus</a>
           </Popconfirm>
@@ -128,17 +128,17 @@ const BannerSetting = () => {
             mobile, sesuai urutan. Kalau tidak ada banner aktif, aplikasi
             menampilkan banner bawaan.
           </Typography.Paragraph>
-          <Button type="primary" icon={<PlusCircleOutlined />} onClick={onOpen}>
+          <Button type="primary" onClick={onOpen} icon={<PlusCircleOutlined />}>
             Tambah
           </Button>
         </div>
         <Table
           rowKey="id"
           columns={columns}
-          dataSource={banners}
-          loading={isFetching}
           pagination={false}
           scroll={{ x: 800 }}
+          dataSource={banners}
+          loading={isFetching}
         />
       </Card>
       <ModalForm
