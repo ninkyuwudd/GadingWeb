@@ -68,6 +68,13 @@ const navTree = [
         title: 'pages.userSetting',
         path: `${APP_PREFIX_PATH}/system/user-setting`,
       },
+      {
+        submenu: [],
+        breadcrumb: false,
+        key: 'bannerSetting',
+        title: 'pages.bannerSetting',
+        path: `${APP_PREFIX_PATH}/system/banner-setting`,
+      },
     ],
   },
   {

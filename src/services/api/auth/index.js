@@ -12,6 +12,7 @@ export const useLogin = ({ onError, onSuccess } = {}) =>
     mutationFn: async ({ data }) =>
       fetch.post('/api/v1/auth/login', {
         ...data,
+        platform: 'WEB',
         device_token: await requestForToken(),
       }),
   });

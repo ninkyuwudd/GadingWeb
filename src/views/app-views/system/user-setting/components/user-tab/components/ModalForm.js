@@ -52,6 +52,7 @@ const ModalForm = ({ open, onClose, selected, onSuccess, isEditing }) => {
   };
 
   useEffect(() => {
+    if (!open) return;
     if (isEditing) {
       const userData = data?.data_body?.user ?? {};
       form.setFieldsValue({

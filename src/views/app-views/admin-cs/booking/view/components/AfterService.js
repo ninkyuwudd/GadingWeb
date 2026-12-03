@@ -45,14 +45,14 @@ const ModalFormTable = ({
     onSuccess: () => {
       message.success('Simpan data berhasil');
       onSuccess();
+      onClose();
     },
   });
 
   useEffect(() => {
     if (open) {
-      form.setFieldsValue({ ...selected });
-    } else {
       form.resetFields();
+      form.setFieldsValue({ ...selected });
     }
   }, [form, open, selected]);
 

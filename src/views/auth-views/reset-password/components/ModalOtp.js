@@ -86,6 +86,23 @@ const ModalOtpTransaction = ({
       },
     });
 
+  // Allow pasting the whole OTP (e.g. "1234") from the email into any box.
+  const onPasteOtp = (e) => {
+    const digits = (e.clipboardData?.getData('text') || '')
+      .replace(/\D/g, '')
+      .slice(0, 4);
+    if (digits.length < 2) return;
+    e.preventDefault();
+    formOtp.setFieldsValue({
+      otp1: digits[0] || '',
+      otp2: digits[1] || '',
+      otp3: digits[2] || '',
+      otp4: digits[3] || '',
+    });
+    const inputs = e.currentTarget.querySelectorAll('input');
+    inputs[Math.min(digits.length, 4) - 1]?.focus();
+  };
+
   const onFinish = async () => {
     const reqBody = await formOtp.validateFields();
     const otp = Object.values(reqBody).join().replace(/[,]/g, '');
@@ -124,7 +141,10 @@ const ModalOtpTransaction = ({
               Mohon cek email anda dan masukan kode otp
             </p>
           </div>
-          <div className="mt-3 d-flex justify-content-center align-center">
+          <div
+            className="mt-3 d-flex justify-content-center align-center"
+            onPaste={onPasteOtp}
+          >
             <Form.Item
               rules={[
                 {

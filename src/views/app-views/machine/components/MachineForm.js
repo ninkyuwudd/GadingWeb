@@ -57,6 +57,7 @@ const MachineAdd = ({
   };
 
   useEffect(() => {
+    if (!open) return;
     if (isEditing && selected) {
       formAddMachine.setFieldsValue({
         code: selected?.code,
@@ -88,7 +89,7 @@ const MachineAdd = ({
     } else {
       formAddMachine.resetFields();
     }
-  }, [formAddMachine, isEditing, selected]);
+  }, [formAddMachine, isEditing, selected, open]);
 
   return (
     <Modal

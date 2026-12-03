@@ -20,6 +20,7 @@ const ModalForm = ({ open, onClose, selected, isEditing, onSuccess }) => {
   );
 
   useEffect(() => {
+    if (!open) return;
     if (roleDetail.id) {
       form.setFieldsValue({
         is_active: !!roleDetail.is_active,
@@ -30,7 +31,7 @@ const ModalForm = ({ open, onClose, selected, isEditing, onSuccess }) => {
     } else {
       form.resetFields();
     }
-  }, [form, roleDetail]);
+  }, [form, roleDetail, open]);
 
   const { mutate: addRole, isPending: isPendingAddRole } = useAddRole({
     onSuccess: () => {

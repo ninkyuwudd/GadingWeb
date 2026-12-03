@@ -47,6 +47,7 @@ const CategoryMachineForm = ({
     }
   };
   useEffect(() => {
+    if (!open) return;
     if (isEditing && selected) {
       formAddCategory.setFieldsValue({
         name: selected?.name,
@@ -55,7 +56,7 @@ const CategoryMachineForm = ({
     } else {
       formAddCategory.resetFields();
     }
-  }, [formAddCategory, isEditing, selected]);
+  }, [formAddCategory, isEditing, selected, open]);
 
   return (
     <Modal

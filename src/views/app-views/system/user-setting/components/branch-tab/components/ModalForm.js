@@ -51,6 +51,7 @@ const ModalForm = ({ open, onClose, selected, onSuccess, isEditing }) => {
   };
 
   useEffect(() => {
+    if (!open) return;
     if (isEditing) {
       const branchData = data?.data_body?.branch ?? {};
       form.setFieldsValue({
@@ -62,7 +63,7 @@ const ModalForm = ({ open, onClose, selected, onSuccess, isEditing }) => {
     } else {
       form.resetFields();
     }
-  }, [data?.data_body?.branch, form, isEditing]);
+  }, [data?.data_body?.branch, form, isEditing, open]);
 
   return (
     <Modal

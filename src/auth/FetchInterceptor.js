@@ -45,7 +45,8 @@ service.interceptors.response.use(
     }
 
     if (error?.response?.status === 404) {
-      errorMessage = 'Not Found';
+      errorMessage =
+        error?.response?.data?.data_header?.message || 'Not Found';
     }
 
     if (error?.response?.status === 500) {

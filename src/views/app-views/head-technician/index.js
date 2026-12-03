@@ -23,6 +23,8 @@ import {
   DatePicker,
 } from 'antd';
 
+import TechnicianMap from './components/TechnicianMap';
+
 const statusOptions = [
   { value: 'pending', label: 'Menunggu', badgeColor: 'warning' },
   { value: 'accepted', label: 'Diterima', badgeColor: 'lime' },
@@ -149,6 +151,7 @@ const HeadTechnician = () => {
 
   return (
     <LayoutContainer breadcrumbs={[t('pages.headTechnician')]}>
+      <TechnicianMap branchId={branch_id} />
       <Card>
         <Form
           form={form}

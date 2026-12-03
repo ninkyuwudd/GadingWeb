@@ -59,6 +59,13 @@ export const protectedRoutes = [
     component: React.lazy(() => import('views/app-views/system/user-setting')),
   },
   {
+    key: 'bannerSetting',
+    path: `${APP_PREFIX_PATH}/system/banner-setting`,
+    component: React.lazy(
+      () => import('views/app-views/system/banner-setting')
+    ),
+  },
+  {
     key: 'adminCs',
     path: `${APP_PREFIX_PATH}/admin-cs`,
     component: React.lazy(() => import('views/app-views/admin-cs')),
