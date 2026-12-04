@@ -6,6 +6,11 @@ const requestForToken = async () => {
   let currentToken = '';
 
   try {
+    const vapidKey =
+      // process.env is replaced by Create React App during the build.
+      // eslint-disable-next-line no-undef
+      process.env.REACT_APP_FIREBASE_VAPID_KEY ||
+      'BMlIzP8NdHFgmHZ8i18Q7f7_aXoPXLTTBmua1F863YlYNW72vko0XbJbFvW-R-l2ckh0cSXxYbYGCzlLMXAU1IU';
     if (!('Notification' in window)) {
       return currentToken;
     }
@@ -20,9 +25,8 @@ const requestForToken = async () => {
           ? await navigator.serviceWorker.register('/firebase-messaging-sw.js')
           : undefined;
       currentToken = await getToken(messaging, {
+        vapidKey,
         serviceWorkerRegistration: registration,
-        vapidKey:
-          'BA6JXKScRlX9_nQkVXB-8ceGnOAdgRp1ITe6UMBakk_MtLirePI9EtNEjNgsPg2hkC3CK5xzdYZ1tmwMfgKcb5E', // Ganti dengan VAPID key dari Firebase Console
       });
       if (currentToken) {
         // Simpan token ke backend atau gunakan untuk notifikasi
