@@ -187,11 +187,7 @@ const StoreButton = ({
   // File APK diunduh langsung dari server ini, tanpa pindah halaman
   if (download) {
     return (
-      <a
-        href={url}
-        className={`dl-store dl-store--${variant}`}
-        download
-      >
+      <a href={url} className={`dl-store dl-store--${variant}`} download>
         <Icon name="download" />
         <span>{label}</span>
       </a>
@@ -256,7 +252,9 @@ const PhoneMockup = () => (
           <span className="title-4">Trotec GS 1000</span>
           <span className="dl-pill caption-3">Dikerjakan</span>
         </div>
-        <span className="caption-5 dl-muted">#GM24120187 · Cabang Kuningan</span>
+        <span className="caption-5 dl-muted">
+          #GM24120187 · Cabang Kuningan
+        </span>
       </div>
 
       <ol className="dl-phone__timeline">

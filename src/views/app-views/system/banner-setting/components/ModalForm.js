@@ -3,15 +3,7 @@ import React, { useEffect } from 'react';
 import { FORM_RULES } from 'constants/FormRulesConstant';
 import { useAddBanner, useUpdateBanner } from 'services/api/banner';
 import UploadAvatarImage from 'components/shared-components/UploadAvatarImage';
-import {
-  Form,
-  Input,
-  Modal,
-  Button,
-  Switch,
-  message,
-  InputNumber,
-} from 'antd';
+import { Form, Input, Modal, Button, Switch, message, InputNumber } from 'antd';
 
 const ModalForm = ({ open, onClose, selected, isEditing, onSuccess }) => {
   const [form] = Form.useForm();
@@ -24,14 +16,13 @@ const ModalForm = ({ open, onClose, selected, isEditing, onSuccess }) => {
     },
   });
 
-  const { mutate: updateBanner, isPending: isPendingUpdate } =
-    useUpdateBanner({
-      onSuccess: () => {
-        message.success('Banner berhasil diubah!');
-        onSuccess();
-        onClose();
-      },
-    });
+  const { mutate: updateBanner, isPending: isPendingUpdate } = useUpdateBanner({
+    onSuccess: () => {
+      message.success('Banner berhasil diubah!');
+      onSuccess();
+      onClose();
+    },
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -111,7 +102,10 @@ const ModalForm = ({ open, onClose, selected, isEditing, onSuccess }) => {
           <UploadAvatarImage maxFiles={1} />
         </Form.Item>
         <Form.Item name="title" label="Judul (opsional)">
-          <Input maxLength={120} placeholder="Misal: Promo service akhir tahun" />
+          <Input
+            maxLength={120}
+            placeholder="Misal: Promo service akhir tahun"
+          />
         </Form.Item>
         <Form.Item
           rules={[

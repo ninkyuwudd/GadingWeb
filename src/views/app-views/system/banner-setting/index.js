@@ -31,13 +31,12 @@ const BannerSetting = () => {
   const { data, refetch, isFetching } = useGetBanners();
   const banners = data?.data_body?.banners ?? [];
 
-  const { mutate: updateBanner, isPending: isPendingToggle } =
-    useUpdateBanner({
-      onSuccess: () => {
-        message.success('Status banner diperbarui');
-        refetch();
-      },
-    });
+  const { mutate: updateBanner, isPending: isPendingToggle } = useUpdateBanner({
+    onSuccess: () => {
+      message.success('Status banner diperbarui');
+      refetch();
+    },
+  });
 
   const { mutate: deleteBanner } = useDeleteBanner({
     onSuccess: () => {
@@ -124,9 +123,9 @@ const BannerSetting = () => {
       <Card>
         <div className="d-flex justify-content-between align-items-start mb-3">
           <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
-            Banner yang aktif tampil di dashboard customer pada aplikasi
-            mobile, sesuai urutan. Kalau tidak ada banner aktif, aplikasi
-            menampilkan banner bawaan.
+            Banner yang aktif tampil di dashboard customer pada aplikasi mobile,
+            sesuai urutan. Kalau tidak ada banner aktif, aplikasi menampilkan
+            banner bawaan.
           </Typography.Paragraph>
           <Button type="primary" onClick={onOpen} icon={<PlusCircleOutlined />}>
             Tambah

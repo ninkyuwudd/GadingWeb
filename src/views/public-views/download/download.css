@@ -69,25 +69,104 @@
 
 /* ---------- Text styles (B1) ---------- */
 
-.dl-page .heading-1 { font-size: 60px; line-height: 60px; font-weight: 600; letter-spacing: -0.02em; }
-.dl-page .heading-2 { font-size: 48px; line-height: 48px; font-weight: 600; letter-spacing: -0.02em; }
-.dl-page .heading-3 { font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.01em; }
-.dl-page .heading-4 { font-size: 30px; line-height: 36px; font-weight: 600; }
-.dl-page .title-1 { font-size: 20px; line-height: 28px; font-weight: 500; }
-.dl-page .title-2 { font-size: 18px; line-height: 28px; font-weight: 500; }
-.dl-page .title-3 { font-size: 16px; line-height: 24px; font-weight: 500; }
-.dl-page .title-4 { font-size: 14px; line-height: 20px; font-weight: 500; }
-.dl-page .title-5 { font-size: 12px; line-height: 16px; font-weight: 500; }
-.dl-page .body-3 { font-size: 16px; line-height: 24px; font-weight: 400; }
-.dl-page .body-4 { font-size: 14px; line-height: 20px; font-weight: 600; }
-.dl-page .body-5 { font-size: 14px; line-height: 20px; font-weight: 500; }
-.dl-page .body-6 { font-size: 14px; line-height: 20px; font-weight: 400; }
-.dl-page .button-md { font-size: 16px; line-height: 24px; font-weight: 600; }
-.dl-page .button-sm { font-size: 14px; line-height: 20px; font-weight: 600; }
-.dl-page .caption-1 { font-size: 14px; line-height: 20px; font-weight: 500; }
-.dl-page .caption-2 { font-size: 14px; line-height: 20px; font-weight: 400; }
-.dl-page .caption-3 { font-size: 12px; line-height: 16px; font-weight: 600; }
-.dl-page .caption-5 { font-size: 12px; line-height: 16px; font-weight: 400; }
+.dl-page .heading-1 {
+  font-size: 60px;
+  line-height: 60px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.dl-page .heading-2 {
+  font-size: 48px;
+  line-height: 48px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.dl-page .heading-3 {
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.dl-page .heading-4 {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 600;
+}
+.dl-page .title-1 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+}
+.dl-page .title-2 {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
+.dl-page .title-3 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+.dl-page .title-4 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.dl-page .title-5 {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.dl-page .body-3 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+.dl-page .body-4 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.dl-page .body-5 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.dl-page .body-6 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+.dl-page .button-md {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.dl-page .button-sm {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.dl-page .caption-1 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.dl-page .caption-2 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+.dl-page .caption-3 {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.dl-page .caption-5 {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
 
 /* ---------- Layout ---------- */
 
@@ -190,7 +269,9 @@
   padding: 8px 12px;
   border-radius: 9999px;
   color: var(--dl-muted);
-  transition: color 300ms var(--dl-ease), background-color 300ms var(--dl-ease);
+  transition:
+    color 300ms var(--dl-ease),
+    background-color 300ms var(--dl-ease);
 }
 
 .dl-nav__links a:hover {
@@ -209,7 +290,9 @@
   background: var(--dl-brand);
   color: #ffffff !important;
   white-space: nowrap;
-  transition: background-color 300ms var(--dl-ease), transform 300ms var(--dl-ease);
+  transition:
+    background-color 300ms var(--dl-ease),
+    transform 300ms var(--dl-ease);
 }
 
 .dl-btn:hover {
@@ -237,7 +320,9 @@
   line-height: 24px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 300ms var(--dl-ease), border-color 300ms var(--dl-ease),
+  transition:
+    background-color 300ms var(--dl-ease),
+    border-color 300ms var(--dl-ease),
     transform 300ms var(--dl-ease);
 }
 
@@ -355,7 +440,9 @@
 .dl-menu li {
   opacity: 0;
   transform: translateY(24px);
-  transition: opacity 500ms var(--dl-ease), transform 500ms var(--dl-ease);
+  transition:
+    opacity 500ms var(--dl-ease),
+    transform 500ms var(--dl-ease);
 }
 
 .dl-menu.is-open li {
@@ -802,7 +889,9 @@
 .dl-reveal {
   opacity: 0;
   transform: translateY(32px);
-  transition: opacity 700ms var(--dl-ease), transform 700ms var(--dl-ease);
+  transition:
+    opacity 700ms var(--dl-ease),
+    transform 700ms var(--dl-ease);
 }
 
 .dl-reveal.is-visible {
