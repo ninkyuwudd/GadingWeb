@@ -2,13 +2,19 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import Utils from 'utils';
+import { Spin } from 'antd';
 import { Switch } from 'antd';
 import { message } from 'antd';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
+import { useQueryClient } from '@tanstack/react-query';
 import { FORM_RULES } from 'constants/FormRulesConstant';
 import { Form, Modal, Input, Button, Select } from 'antd';
-import { useAddMachine, useEditMachine } from 'services/api/machine';
 import UploadAvatarImage from 'components/shared-components/UploadAvatarImage';
+import {
+  useAddMachine,
+  useEditMachine,
+  useGetFindMachineDetail,
+} from 'services/api/machine';
 
 const MachineAdd = ({
   open,
@@ -20,8 +26,19 @@ const MachineAdd = ({
 }) => {
   const [formAddMachine] = Form.useForm();
   const navigation = useNavigate();
+  const queryClient = useQueryClient();
 
-  const { isPendingAdd, mutate: addMachine } = useAddMachine({
+  // Always load the latest data of the machine being opened, instead of the
+  // table row, which can still be the old one (e.g. without the photo that
+  // was just uploaded) until the table finishes refreshing.
+  const { data: detailResponse, isFetching: isFetchingDetail } =
+    useGetFindMachineDetail({
+      machine_id: open && isEditing ? selected?.id : undefined,
+    });
+  const detail = detailResponse?.data_body?.master_machine;
+  const machine = detail?.id === selected?.id ? detail : selected;
+
+  const { mutate: addMachine, isPending: isPendingAdd } = useAddMachine({
     onSuccess: () => {
       message.success('Tambah Mesin berhasil!');
       navigation(`${APP_PREFIX_PATH}/machine`);
@@ -29,9 +46,10 @@ const MachineAdd = ({
     },
   });
 
-  const { isPendingEdit, mutate: editMachine } = useEditMachine({
+  const { mutate: editMachine, isPending: isPendingEdit } = useEditMachine({
     onSuccess: () => {
       message.success('Ubah Mesin berhasil!');
+      queryClient.invalidateQueries({ queryKey: ['get-find-machine-detail'] });
       navigation(`${APP_PREFIX_PATH}/machine`);
       onClose(), onRefetch();
     },
@@ -44,8 +62,8 @@ const MachineAdd = ({
       barcode_code: values?.barcode_code,
       is_active: isEditing ? values?.is_active : true,
       machine_category_id: values?.machine_category_id,
-      photo_img: values?.photo_img?.[0]?.name || selected?.photo_img,
-      barcode_img: values?.barcode_img?.[0]?.name || selected?.barcode_img,
+      photo_img: values?.photo_img?.[0]?.name || machine?.photo_img,
+      barcode_img: values?.barcode_img?.[0]?.name || machine?.barcode_img,
     };
     if (isEditing) {
       editMachine({ body, machine_id: selected?.id });
@@ -58,30 +76,30 @@ const MachineAdd = ({
 
   useEffect(() => {
     if (!open) return;
-    if (isEditing && selected) {
+    if (isEditing && machine) {
       formAddMachine.setFieldsValue({
-        code: selected?.code,
-        name: selected?.name,
-        is_active: selected?.is_active,
-        barcode_code: selected?.barcode_code,
-        machine_category_id: selected?.machine_category_id,
-        photo_img: selected?.photo_img
+        code: machine?.code,
+        name: machine?.name,
+        is_active: machine?.is_active,
+        barcode_code: machine?.barcode_code,
+        machine_category_id: machine?.machine_category_id,
+        photo_img: machine?.photo_img
           ? [
               {
                 uid: 'photo',
                 status: 'done',
-                name: selected.photo_img,
-                url: selected.photo_image_path_full,
+                name: machine.photo_img,
+                url: machine.photo_image_path_full,
               },
             ]
           : [],
-        barcode_img: selected?.barcode_img
+        barcode_img: machine?.barcode_img
           ? [
               {
                 uid: 'barcode',
                 status: 'done',
-                name: selected.barcode_img,
-                url: selected.barcode_image_path_full,
+                name: machine.barcode_img,
+                url: machine.barcode_image_path_full,
               },
             ]
           : [],
@@ -89,7 +107,7 @@ const MachineAdd = ({
     } else {
       formAddMachine.resetFields();
     }
-  }, [formAddMachine, isEditing, selected, open]);
+  }, [formAddMachine, isEditing, machine, open]);
 
   return (
     <Modal
@@ -115,64 +133,66 @@ const MachineAdd = ({
       onCancel={onClose}
       title={isEditing ? 'Ubah Mesin' : 'Tambah Mesin'}
     >
-      <Form
-        id="formMachine"
-        layout="vertical"
-        onFinish={onFinish}
-        form={formAddMachine}
-      >
-        <Form.Item name="code" label="Kode" rules={FORM_RULES.REQUIRED}>
-          <Input placeholder="Masukan Kode" />
-        </Form.Item>
-        <Form.Item name="name" label="Nama" rules={FORM_RULES.REQUIRED}>
-          <Input placeholder="Masukan Nama" />
-        </Form.Item>
-        <Form.Item
-          label="Kategory"
-          name="machine_category_id"
-          rules={FORM_RULES.REQUIRED}
+      <Spin spinning={isEditing && isFetchingDetail}>
+        <Form
+          id="formMachine"
+          layout="vertical"
+          onFinish={onFinish}
+          form={formAddMachine}
         >
-          <Select
-            placeholder="pilih"
-            options={optionsCategory}
-            filterOption={Utils.filterOption}
-            showSearch
-            allowClear
-          />
-        </Form.Item>
-        <Form.Item
-          label="Barcode"
-          name="barcode_code"
-          rules={FORM_RULES.REQUIRED}
-        >
-          <Input placeholder="Masukan Barcode" />
-        </Form.Item>
-        <div className="d-flex" style={{ justifyContent: 'space-around' }}>
-          <Form.Item
-            name="photo_img"
-            label="Foto Mesin"
-            rules={FORM_RULES.REQUIRED}
-          >
-            <UploadAvatarImage maxFiles={1} />
+          <Form.Item name="code" label="Kode" rules={FORM_RULES.REQUIRED}>
+            <Input placeholder="Masukan Kode" />
+          </Form.Item>
+          <Form.Item name="name" label="Nama" rules={FORM_RULES.REQUIRED}>
+            <Input placeholder="Masukan Nama" />
           </Form.Item>
           <Form.Item
-            name="barcode_img"
-            label="Foto Barcode"
+            label="Kategory"
+            name="machine_category_id"
             rules={FORM_RULES.REQUIRED}
           >
-            <UploadAvatarImage maxFiles={1} />
+            <Select
+              placeholder="pilih"
+              options={optionsCategory}
+              filterOption={Utils.filterOption}
+              showSearch
+              allowClear
+            />
           </Form.Item>
-          {isEditing && (
-            <Form.Item label="Status" name="is_active">
-              <Switch
-                checkedChildren="Aktif"
-                unCheckedChildren="Tidak Aktif"
-                defaultChecked
-              />
+          <Form.Item
+            label="Barcode"
+            name="barcode_code"
+            rules={FORM_RULES.REQUIRED}
+          >
+            <Input placeholder="Masukan Barcode" />
+          </Form.Item>
+          <div className="d-flex" style={{ justifyContent: 'space-around' }}>
+            <Form.Item
+              name="photo_img"
+              label="Foto Mesin"
+              rules={FORM_RULES.REQUIRED}
+            >
+              <UploadAvatarImage maxFiles={1} />
             </Form.Item>
-          )}
-        </div>
-      </Form>
+            <Form.Item
+              name="barcode_img"
+              label="Foto Barcode"
+              rules={FORM_RULES.REQUIRED}
+            >
+              <UploadAvatarImage maxFiles={1} />
+            </Form.Item>
+            {isEditing && (
+              <Form.Item label="Status" name="is_active">
+                <Switch
+                  checkedChildren="Aktif"
+                  unCheckedChildren="Tidak Aktif"
+                  defaultChecked
+                />
+              </Form.Item>
+            )}
+          </div>
+        </Form>
+      </Spin>
     </Modal>
   );
 };

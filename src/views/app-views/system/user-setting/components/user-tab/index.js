@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import dayjs from 'dayjs';
 import { useGetUser } from 'services/api/user';
@@ -11,9 +11,11 @@ import { useSelectedDisclosure } from 'utils/hooks/useSelectedDisclosure';
 import SelectBranch from 'components/shared-components/Select/SelectBranch';
 
 import ModalForm from './components/ModalForm';
+import UserImport from './components/UserImport';
 
 const UserTab = () => {
   const [form] = Form.useForm();
+  const [importOpen, setImportOpen] = useState(false);
 
   const keyword = Form.useWatch('keyword', form);
   const branch_id = Form.useWatch('branch_id', form);
@@ -151,6 +153,9 @@ const UserTab = () => {
             span={24}
             style={{ textAlignLast: 'end' }}
           >
+            <Button className="mr-2" onClick={() => setImportOpen(true)}>
+              Import Excel
+            </Button>
             <Button
               type="primary"
               onClick={onOpen}
@@ -181,6 +186,11 @@ const UserTab = () => {
         onSuccess={refetch}
         selected={selected}
         isEditing={isEditing}
+      />
+      <UserImport
+        open={importOpen}
+        onImported={refetch}
+        onClose={() => setImportOpen(false)}
       />
     </div>
   );

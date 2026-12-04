@@ -66,3 +66,13 @@ export const useAddCustomer = ({ onError, onSuccess } = {}) =>
     mutationKey: ['add-customer'],
     mutationFn: ({ body }) => service.post(`/api/v1/admin/customer`, body),
   });
+
+export const importUsers = (body) =>
+  service.post('/api/v1/admin/user/import', body, {
+    timeout: 300000,
+  });
+
+export const downloadUserTemplate = () =>
+  service.get('/api/v1/admin/user/import-template', {
+    responseType: 'blob',
+  });
