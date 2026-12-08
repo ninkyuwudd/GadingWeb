@@ -100,8 +100,8 @@ const FAQS = [
     a: 'Tekan tombol unduh untuk Android, lalu buka file yang sudah terunduh. Jika ponsel menampilkan peringatan, izinkan pemasangan dari browser yang Anda pakai, lalu pilih pasang.',
   },
   {
-    q: 'Perangkat apa saja yang didukung?',
     a: 'Ponsel Android dan iPhone.',
+    q: 'Perangkat apa saja yang didukung?',
   },
   {
     q: 'Bagaimana cara memasang aplikasi di iPhone?',
