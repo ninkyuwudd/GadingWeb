@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import React, { useRef, useState, useEffect } from 'react';
 
-import { ANDROID_APK_FILE, IOS_MANIFEST_FILE } from 'configs/AppConfig';
+import { ANDROID_APK_FILE, IOS_TESTFLIGHT_URL } from 'configs/AppConfig';
 
 import './download.css';
 
@@ -101,11 +101,11 @@ const FAQS = [
   },
   {
     q: 'Perangkat apa saja yang didukung?',
-    a: 'Ponsel Android dan iPhone. Untuk iPhone, buka halaman ini lewat Safari.',
+    a: 'Ponsel Android dan iPhone.',
   },
   {
     q: 'Bagaimana cara memasang aplikasi di iPhone?',
-    a: 'Buka halaman ini di Safari, tekan tombol unduh untuk iPhone, lalu pilih pasang. Jika aplikasi belum bisa dibuka, masuk ke Pengaturan, Umum, VPN dan Manajemen Perangkat, lalu percayai pengembang Gading Murni.',
+    a: 'Tekan tombol unduh untuk iPhone. Halaman TestFlight dari Apple akan terbuka: pasang dulu aplikasi TestFlight dari App Store, lalu kembali ke halaman itu dan pilih terima dan pasang. Setelah terpasang, aplikasi dibuka dari layar utama seperti biasa, dan pembaruan muncul di TestFlight.',
   },
 ];
 
@@ -207,16 +207,8 @@ const StoreButton = ({
   );
 };
 
-// iPhone tidak bisa memasang file IPA langsung. Safari membaca manifest.plist
-// lewat tautan itms-services, lalu menawarkan pemasangan aplikasi.
-const getIosInstallUrl = () => {
-  if (typeof window === 'undefined') return '';
-  const manifestUrl = `${window.location.origin}${IOS_MANIFEST_FILE}`;
-  return `itms-services://?action=download-manifest&url=${encodeURIComponent(
-    manifestUrl
-  )}`;
-};
-
+// iPhone dipasang lewat TestFlight (aplikasi uji resmi Apple); tombol membuka
+// halaman undangan TestFlight di tab baru.
 const StoreButtons = () => (
   <div className="dl-store-row">
     <StoreButton
@@ -230,7 +222,7 @@ const StoreButtons = () => (
       icon="phone"
       store="iPhone"
       variant="secondary"
-      url={getIosInstallUrl()}
+      url={IOS_TESTFLIGHT_URL}
       label="Unduh untuk iPhone"
     />
   </div>

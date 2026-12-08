@@ -11,8 +11,10 @@ export const API_BASE_URL = process.env.REACT_APP_API_URL;
 export const GOOGLE_MAPS_API_KEY = process.env.REACT_APP_GOOGLE_MAPS_API_KEY;
 // File APK aplikasi pelanggan, diletakkan di public/downloads dan diunduh langsung.
 export const ANDROID_APK_FILE = '/downloads/gading-murni.apk';
-// Manifest pemasangan iPhone (file IPA), diletakkan di public/downloads.
-export const IOS_MANIFEST_FILE = '/downloads/manifest.plist';
+// Link publik TestFlight untuk iPhone (App Store Connect > TestFlight >
+// External Testing > Public Link), mis. 'https://testflight.apple.com/join/XXXXXXXX'.
+// Kosong = tombol iPhone tampil "Segera hadir". Setelah rilis, ganti dengan link App Store.
+export const IOS_TESTFLIGHT_URL = '';
 export const APP_PREFIX_PATH = '/app';
 export const AUTH_PREFIX_PATH = '/auth';
 export const REDIRECT_URL_KEY = 'redirect';
