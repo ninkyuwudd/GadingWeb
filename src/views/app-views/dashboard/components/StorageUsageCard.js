@@ -1,9 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 
 import dayjs from 'dayjs';
 import service from 'auth/FetchInterceptor';
-import { useQuery } from '@tanstack/react-query';
 import { ReloadOutlined } from '@ant-design/icons';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Col,
   Row,
@@ -25,19 +25,24 @@ const formatBytes = (bytes) => {
 // Photo storage indicator for the Super Admin dashboard: where photos are
 // stored on the server, how much space they use, and (optionally) the limit.
 const StorageUsageCard = () => {
-  const forceRef = useRef(false);
-  const { data, refetch, isFetching } = useQuery({
+  const queryClient = useQueryClient();
+  const [reloading, setReloading] = useState(false);
+  const { data, isFetching } = useQuery({
     queryKey: ['storage-usage'],
-    queryFn: () =>
-      service.get('/api/v1/admin/storage-usage', {
-        params: { refresh: forceRef.current ? 1 : undefined },
-      }),
+    queryFn: () => service.get('/api/v1/admin/storage-usage'),
   });
-  const reload = () => {
-    forceRef.current = true;
-    refetch().finally(() => {
-      forceRef.current = false;
-    });
+  // "Hitung ulang": ask the server to recalculate (skips its 10-minute
+  // cache) and put the fresh answer into the same query.
+  const reload = async () => {
+    setReloading(true);
+    try {
+      const fresh = await service.get('/api/v1/admin/storage-usage', {
+        params: { refresh: 1 },
+      });
+      queryClient.setQueryData(['storage-usage'], fresh);
+    } finally {
+      setReloading(false);
+    }
   };
 
   const storage = data?.data_body?.storage;
@@ -52,8 +57,8 @@ const StorageUsageCard = () => {
         <Button
           size="small"
           onClick={reload}
-          loading={isFetching}
           icon={<ReloadOutlined />}
+          loading={isFetching || reloading}
         >
           Hitung ulang
         </Button>
