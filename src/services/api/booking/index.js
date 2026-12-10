@@ -3,6 +3,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 
 export const useGetBooking = ({ params } = {}) =>
   useQuery({
+    refetchInterval: 60000,
     queryKey: ['get-booking', params],
     queryFn: () => service.get('/api/v1/admin/service', { params }),
   });

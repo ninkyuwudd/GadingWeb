@@ -6,7 +6,23 @@ import { Button, notification } from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGetMyProfile } from 'services/api/account';
 import { onBlankLayout } from 'store/slices/themeSlice';
-import { subscribeToMessages } from 'configs/FirebaseNotification';
+import {
+  syncWebPushToken,
+  subscribeToMessages,
+} from 'configs/FirebaseNotification';
+
+// Data that changes when a notification arrives. Refreshing it makes the open
+// page (inbox, booking list, booking detail) update without switching pages.
+const LIVE_QUERY_KEYS = [
+  'get-inbox-count',
+  'get-inbox',
+  'get-booking',
+  'get-booking-detail',
+];
+const refreshLiveData = (queryClient) =>
+  LIVE_QUERY_KEYS.forEach((key) =>
+    queryClient.invalidateQueries({ queryKey: [key] })
+  );
 
 const AppRoute = ({ blankLayout, component: Component, ...props }) => {
   const token = useSelector((state) => state.auth?.user);
@@ -27,8 +43,7 @@ const AppRoute = ({ blankLayout, component: Component, ...props }) => {
   useEffect(() => {
     if (!token || blankLayout) return undefined;
     return subscribeToMessages((payload) => {
-      queryClient.invalidateQueries({ queryKey: ['get-inbox-count'] });
-      queryClient.invalidateQueries({ queryKey: ['get-inbox'] });
+      refreshLiveData(queryClient);
       const path =
         type === 'HEAD_TECH'
           ? 'head-technician'
@@ -48,6 +63,17 @@ const AppRoute = ({ blankLayout, component: Component, ...props }) => {
       });
     });
   }, [api, blankLayout, queryClient, token, type]);
+
+  useEffect(() => {
+    if (!token || blankLayout) return undefined;
+    syncWebPushToken();
+    // Coming back to this tab (pushes may have been missed): refresh the page data.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refreshLiveData(queryClient);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [blankLayout, queryClient, token]);
 
   return (
     <>

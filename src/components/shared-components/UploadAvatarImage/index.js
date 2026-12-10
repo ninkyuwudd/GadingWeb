@@ -3,6 +3,7 @@ import React from 'react';
 import { Upload } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { useUploadImage } from 'services/api/image';
+import { compressImageFile } from 'utils/compressImage';
 
 const UploadAvatarImage = ({ value, onChange, maxFiles = 5 }) => {
   const fileList = value || [];
@@ -20,7 +21,7 @@ const UploadAvatarImage = ({ value, onChange, maxFiles = 5 }) => {
     },
   });
 
-  const onChangeFile = (file) => {
+  const onChangeFile = async (file) => {
     if (file.status === 'removed') {
       const newFileList = fileList.filter((x) => x.uid !== file.uid);
       setFileList([...newFileList]);
@@ -28,8 +29,10 @@ const UploadAvatarImage = ({ value, onChange, maxFiles = 5 }) => {
     }
 
     if (file.size) {
+      // Any photo size is accepted: it is shrunk in the browser first.
+      const compressed = await compressImageFile(file);
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', compressed);
       uploadImage({ body: formData });
       return;
     }

@@ -29,6 +29,8 @@ import {
   DatePicker,
 } from 'antd';
 
+import OperationsMap from './OperationsMap';
+import StorageUsageCard from './StorageUsageCard';
 import TechnicianLocations from './TechnicianLocations';
 import ReportOverviewCharts from './ReportOverviewCharts';
 
@@ -725,6 +727,12 @@ const ExecutiveDashboard = ({ section = 'summary' }) => {
           />
         </>
       )}
+      {section === 'summary' && (
+        <OperationsMap
+          branchId={branchIds?.length === 1 ? branchIds[0] : undefined}
+        />
+      )}
+      {section === 'summary' && <StorageUsageCard />}
     </LayoutContainer>
   );
 };

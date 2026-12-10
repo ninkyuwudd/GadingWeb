@@ -20,12 +20,34 @@ firebase.initializeApp(firebaseConfig);
 // Retrieve Firebase Messaging object
 const messaging = firebase.messaging();
 
-// Handle background messages
+// Handle background messages.
+// Messages that carry a `notification` part are already shown by the Firebase
+// SDK; showing them again here produced duplicate pop-ups. Only data-only
+// messages are shown manually.
 messaging.onBackgroundMessage(function (payload) {
-  const notificationTitle = payload.notification.title;
-  const notificationOptions = {
-    body: payload.notification.body,
-  };
+  if (payload.notification) return;
+  const data = payload.data || {};
+  self.registration.showNotification(data.title || 'Notifikasi', {
+    body: data.body || '',
+    data: data,
+  });
+});
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+// Clicking a notification focuses an open tab of the web app, or opens one on
+// the notification page.
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  const target = self.location.origin + '/app/notification';
+  event.waitUntil(
+    clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then(function (windowClients) {
+        for (const client of windowClients) {
+          if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+            return client.focus();
+          }
+        }
+        return clients.openWindow(target);
+      })
+  );
 });
