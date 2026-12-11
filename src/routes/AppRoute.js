@@ -69,7 +69,10 @@ const AppRoute = ({ blankLayout, component: Component, ...props }) => {
     syncWebPushToken();
     // Coming back to this tab (pushes may have been missed): refresh the page data.
     const onVisible = () => {
-      if (document.visibilityState === 'visible') refreshLiveData(queryClient);
+      if (document.visibilityState === 'visible') {
+        syncWebPushToken();
+        refreshLiveData(queryClient);
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);

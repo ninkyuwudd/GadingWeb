@@ -49,7 +49,7 @@ const subscribeToMessages = (callback) => onMessage(messaging, callback);
 // Keep this browser's push token registered on the server. The token can
 // change over time and used to be sent only at login, so pushes could silently
 // stop. Runs only when permission is already granted (never prompts) and only
-// sends when the token or the logged-in session changed.
+// registers it again when a session is restored or a tab becomes active.
 const syncWebPushToken = async () => {
   try {
     if (!('Notification' in window) || Notification.permission !== 'granted') {
@@ -58,10 +58,7 @@ const syncWebPushToken = async () => {
     const authToken = localStorage.getItem('auth_gm_token');
     if (!authToken) return;
     const pushToken = await requestForToken();
-    const cacheValue = `${authToken.slice(-16)}:${pushToken}`;
-    if (!pushToken || localStorage.getItem('gm_web_push') === cacheValue) {
-      return;
-    }
+    if (!pushToken) return;
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/device-token`, {
       method: 'POST',
       body: JSON.stringify({ platform: 'WEB', device_token: pushToken }),
@@ -71,7 +68,7 @@ const syncWebPushToken = async () => {
         authorization: `Bearer ${authToken}`,
       },
     });
-    if (response.ok) localStorage.setItem('gm_web_push', cacheValue);
+    if (!response.ok) console.warn('Gagal mendaftarkan token notifikasi web');
   } catch (error) {
     // Push is optional; the inbox still refreshes on its own.
   }
