@@ -82,7 +82,14 @@ const Shape = ({ shape, color }) => (
         strokeLinejoin="round"
       />
     ) : (
-      <circle r="9" cx="12" cy="12" fill={color} strokeWidth="2" stroke="#ffffff" />
+      <circle
+        r="9"
+        cx="12"
+        cy="12"
+        fill={color}
+        strokeWidth="2"
+        stroke="#ffffff"
+      />
     )}
   </svg>
 );
@@ -233,8 +240,7 @@ const OperationsMap = ({ branchId }) => {
         </span>
         {customerSummary.without_location > 0 && (
           <Typography.Text type="secondary">
-            {customerSummary.without_location} customer belum punya titik
-            lokasi
+            {customerSummary.without_location} customer belum punya titik lokasi
           </Typography.Text>
         )}
         {technicianSummary.idle_without_location > 0 && (
