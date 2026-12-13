@@ -27,6 +27,7 @@ const DEFAULT_CENTER = [-2.44565, 117.8888];
 const DEFAULT_ZOOM = 5;
 const FOCUS_ZOOM = 15;
 const TECHNICIAN_COLOR = '#000000';
+const ASSIGNED_COLOR = '#fa8c16';
 
 const COLOR_HEX = {
   red: '#f5222d',
@@ -38,8 +39,8 @@ const COLOR_HEX = {
 // Legend order for customers (triangles).
 const CUSTOMER_STATES = [
   { key: 'green', label: 'Tidak ada pekerjaan / selesai' },
-  { key: 'red', label: 'Request booking' },
-  { key: 'blue', label: 'Teknisi bertugas' },
+  { key: 'red', label: 'Order / menunggu teknisi datang' },
+  { key: 'blue', label: 'Sedang dikerjakan' },
   { key: 'yellow', label: 'Menunggu persetujuan customer' },
 ];
 
@@ -122,7 +123,11 @@ const CustomerTooltip = ({ customer }) => (
 const TechnicianTooltip = ({ technician }) => (
   <div>
     <div style={{ fontWeight: 600 }}>{technician.name}</div>
-    <div>Tidak bertugas</div>
+    <div>
+      {technician.status === 'assigned'
+        ? `Ditugaskan, menuju lokasi (${technician.booking_codes.join(', ')})`
+        : 'Tidak ada pekerjaan'}
+    </div>
     <div>Lokasi terakhir {timeAgo(technician.recorded_at)}</div>
   </div>
 );
@@ -191,10 +196,11 @@ const OperationsMap = ({ branchId }) => {
       title="Peta Customer & Teknisi"
     >
       <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
-        ▲ Customer sesuai status pekerjaannya, ● Teknisi yang sedang tidak
-        bertugas (lokasi dikirim saat membuka aplikasi dan kira-kira setiap
-        jam). Teknisi yang sedang bertugas, termasuk saat menunggu persetujuan
-        customer, tidak ditampilkan. Dimuat ulang otomatis setiap 30 detik
+        ▲ Customer sesuai status pekerjaannya. ● Teknisi: hitam bila tidak ada
+        pekerjaan, oranye bila sudah ditugaskan tetapi belum tiba (lokasi
+        dikirim saat membuka aplikasi dan kira-kira setiap jam). Teknisi yang
+        sedang mengerjakan atau menunggu persetujuan customer tidak
+        ditampilkan. Dimuat ulang otomatis setiap 30 detik
         {dataUpdatedAt
           ? ` (terakhir ${dayjs(dataUpdatedAt).format('HH:mm:ss')})`
           : ''}
@@ -229,11 +235,17 @@ const OperationsMap = ({ branchId }) => {
         <LegendItem
           shape="circle"
           color={TECHNICIAN_COLOR}
-          label="Teknisi tidak bertugas"
           count={technicianSummary.idle}
+          label="Teknisi tidak ada pekerjaan"
+        />
+        <LegendItem
+          shape="circle"
+          color={ASSIGNED_COLOR}
+          label="Teknisi ditugaskan"
+          count={technicianSummary.assigned}
         />
         <span>
-          Teknisi bertugas: <b>{technicianSummary.busy ?? 0}</b>
+          Teknisi sedang mengerjakan: <b>{technicianSummary.busy ?? 0}</b>
         </span>
         <span>
           Total teknisi: <b>{technicianSummary.total ?? 0}</b>
@@ -285,7 +297,10 @@ const OperationsMap = ({ branchId }) => {
                 weight: 2,
                 color: '#ffffff',
                 fillOpacity: 0.95,
-                fillColor: TECHNICIAN_COLOR,
+                fillColor:
+                  item.status === 'assigned'
+                    ? ASSIGNED_COLOR
+                    : TECHNICIAN_COLOR,
               }}
               radius={8}
               key={item.technician_id}
