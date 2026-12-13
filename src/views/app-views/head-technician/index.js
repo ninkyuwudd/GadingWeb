@@ -95,6 +95,14 @@ const HeadTechnician = () => {
 
   const columns = [
     {
+      title: t('headTechnician.list.table.columns.action'),
+      render: (row) => (
+        <Link to={`${APP_PREFIX_PATH}/head-technician/booking/${row.id}`}>
+          {t('headTechnician.list.table.action.viewButton.label')}
+        </Link>
+      ),
+    },
+    {
       dataIndex: 'number',
       render: (_, __, index) => offset + index + 1,
       title: t('headTechnician.list.table.columns.no'),
@@ -138,14 +146,6 @@ const HeadTechnician = () => {
         const status = statusOptions.find((x) => x.value === value);
         return <Tag color={status.badgeColor}>{status.label}</Tag>;
       },
-    },
-    {
-      title: t('headTechnician.list.table.columns.action'),
-      render: (row) => (
-        <Link to={`${APP_PREFIX_PATH}/head-technician/booking/${row.id}`}>
-          {t('headTechnician.list.table.action.viewButton.label')}
-        </Link>
-      ),
     },
   ];
 

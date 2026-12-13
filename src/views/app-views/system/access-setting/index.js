@@ -38,6 +38,14 @@ const AccessSetting = () => {
 
   const columns = [
     {
+      title: t('accessSetting.table.columns.action'),
+      render: (row) => (
+        <a onClick={() => onSelected(row)}>
+          {t('accessSetting.table.action.viewButton.label')}
+        </a>
+      ),
+    },
+    {
       dataIndex: 'number',
       title: t('accessSetting.table.columns.no'),
     },
@@ -53,14 +61,6 @@ const AccessSetting = () => {
       dataIndex: 'is_active',
       render: (val) => (val ? 'Aktif' : 'Nonaktif'),
       title: t('accessSetting.table.columns.status'),
-    },
-    {
-      title: t('accessSetting.table.columns.action'),
-      render: (row) => (
-        <a onClick={() => onSelected(row)}>
-          {t('accessSetting.table.action.viewButton.label')}
-        </a>
-      ),
     },
   ];
 

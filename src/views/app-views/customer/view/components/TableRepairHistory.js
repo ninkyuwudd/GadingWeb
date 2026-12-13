@@ -55,6 +55,14 @@ const TableRepairHistory = ({ userId, machineId }) => {
 
   const columns = [
     {
+      title: 'AKSI',
+      render: (row) => (
+        <Link to={`${APP_PREFIX_PATH}/${bookingPath}/booking/${row.id}`}>
+          Lihat
+        </Link>
+      ),
+    },
+    {
       title: 'NO',
       dataIndex: 'number',
       render: (_, __, index) => offset + index + 1,
@@ -121,14 +129,6 @@ const TableRepairHistory = ({ userId, machineId }) => {
           <Tag color={status?.badgeColor}>{status?.label || value || '-'}</Tag>
         );
       },
-    },
-    {
-      title: 'AKSI',
-      render: (row) => (
-        <Link to={`${APP_PREFIX_PATH}/${bookingPath}/booking/${row.id}`}>
-          Lihat
-        </Link>
-      ),
     },
   ];
 

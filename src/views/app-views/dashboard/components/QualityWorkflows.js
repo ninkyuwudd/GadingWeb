@@ -165,6 +165,21 @@ const QualityWorkflows = ({
   const complaints = report?.complaints || [];
   const claims = report?.claims || [];
   const complaintColumns = [
+    {
+      title: 'Aksi',
+      render: (_, row) => (
+        <Space>
+          <Button size="small" onClick={() => showHistory('complaints', row)}>
+            Riwayat
+          </Button>
+          {!['resolved', 'cancelled'].includes(row.status) && (
+            <Button size="small" onClick={() => open('updateComplaint', row)}>
+              Tindak lanjut
+            </Button>
+          )}
+        </Space>
+      ),
+    },
     { title: 'Booking', dataIndex: 'booking_code' },
     { dataIndex: 'branch', title: 'Cabang saat ini' },
     { title: 'Pelanggan', dataIndex: 'customer' },
@@ -181,23 +196,24 @@ const QualityWorkflows = ({
       render: (v) => v || '-',
     },
     { title: 'Dibuat', render: displayDate, dataIndex: 'created_at' },
+  ];
+  const claimColumns = [
     {
       title: 'Aksi',
       render: (_, row) => (
         <Space>
-          <Button size="small" onClick={() => showHistory('complaints', row)}>
+          <Button size="small" onClick={() => showHistory('claims', row)}>
             Riwayat
           </Button>
-          {!['resolved', 'cancelled'].includes(row.status) && (
-            <Button size="small" onClick={() => open('updateComplaint', row)}>
-              Tindak lanjut
-            </Button>
-          )}
+          {row.status === 'pending' &&
+            ['HEAD_TECH', 'SUPER_ADMIN'].includes(userType) && (
+              <Button size="small" onClick={() => open('decision', row)}>
+                Periksa
+              </Button>
+            )}
         </Space>
       ),
     },
-  ];
-  const claimColumns = [
     { title: 'Order baru', dataIndex: 'booking_code' },
     { title: 'Order sebelumnya', dataIndex: 'previous_booking' },
     { dataIndex: 'branch', title: 'Cabang saat ini' },
@@ -227,22 +243,6 @@ const QualityWorkflows = ({
       render: (v) => v || '-',
       title: 'Ketentuan sparepart',
       dataIndex: 'parts_warranty_note',
-    },
-    {
-      title: 'Aksi',
-      render: (_, row) => (
-        <Space>
-          <Button size="small" onClick={() => showHistory('claims', row)}>
-            Riwayat
-          </Button>
-          {row.status === 'pending' &&
-            ['HEAD_TECH', 'SUPER_ADMIN'].includes(userType) && (
-              <Button size="small" onClick={() => open('decision', row)}>
-                Periksa
-              </Button>
-            )}
-        </Space>
-      ),
     },
   ];
   return (

@@ -11,6 +11,14 @@ const TableMachine = ({
   selectedMachineId,
 }) => {
   const columns = [
+    {
+      title: 'AKSI',
+      render: (_, row) => (
+        <Button type="link" onClick={() => onSelect(row)}>
+          {row.id === selectedMachineId ? 'Sedang dilihat' : 'Lihat riwayat'}
+        </Button>
+      ),
+    },
     { dataIndex: 'id', title: 'ID MESIN' },
     { title: 'KODE', dataIndex: ['master_machine', 'code'] },
     {
@@ -28,14 +36,6 @@ const TableMachine = ({
       render: (value) => (value ? dayjs(value).format('DD-MM-YYYY') : '-'),
     },
     { title: 'JUMLAH WO', dataIndex: 'service_count' },
-    {
-      title: 'AKSI',
-      render: (_, row) => (
-        <Button type="link" onClick={() => onSelect(row)}>
-          {row.id === selectedMachineId ? 'Sedang dilihat' : 'Lihat riwayat'}
-        </Button>
-      ),
-    },
   ];
   return (
     <Table

@@ -221,6 +221,19 @@ const AfterService = ({ data = {}, reftechBooking }) => {
 
   const columns = [
     {
+      title: 'ACTION',
+      render: (row) => (
+        <Space size="large">
+          <a className="text-danger" onClick={() => onDeleteItemList(row.id)}>
+            <DeleteOutlined />
+          </a>
+          <a onClick={() => onSelected(row)}>
+            <FormOutlined />
+          </a>
+        </Space>
+      ),
+    },
+    {
       title: 'NO',
       render: (_, __, index) => index + 1,
     },
@@ -252,19 +265,6 @@ const AfterService = ({ data = {}, reftechBooking }) => {
           value={row.cost * row.amount}
           thousandSeparator
         />
-      ),
-    },
-    {
-      title: 'ACTION',
-      render: (row) => (
-        <Space size="large">
-          <a className="text-danger" onClick={() => onDeleteItemList(row.id)}>
-            <DeleteOutlined />
-          </a>
-          <a onClick={() => onSelected(row)}>
-            <FormOutlined />
-          </a>
-        </Space>
       ),
     },
   ];

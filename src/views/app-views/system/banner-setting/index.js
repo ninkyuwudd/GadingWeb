@@ -47,6 +47,25 @@ const BannerSetting = () => {
 
   const columns = [
     {
+      width: 140,
+      title: 'Aksi',
+      render: (row) => (
+        <Space>
+          <a onClick={() => onSelected(row)}>Ubah</a>
+          <Popconfirm
+            okText="Hapus"
+            cancelText="Batal"
+            title="Hapus banner ini?"
+            okButtonProps={{ danger: true }}
+            onConfirm={() => deleteBanner({ id: row.id })}
+            description="Banner akan hilang dari aplikasi."
+          >
+            <a className="text-danger">Hapus</a>
+          </Popconfirm>
+        </Space>
+      ),
+    },
+    {
       width: 80,
       title: 'Urutan',
       dataIndex: 'sort_order',
@@ -93,25 +112,6 @@ const BannerSetting = () => {
           checked={!!value}
           loading={isPendingToggle}
         />
-      ),
-    },
-    {
-      width: 140,
-      title: 'Aksi',
-      render: (row) => (
-        <Space>
-          <a onClick={() => onSelected(row)}>Ubah</a>
-          <Popconfirm
-            okText="Hapus"
-            cancelText="Batal"
-            title="Hapus banner ini?"
-            okButtonProps={{ danger: true }}
-            onConfirm={() => deleteBanner({ id: row.id })}
-            description="Banner akan hilang dari aplikasi."
-          >
-            <a className="text-danger">Hapus</a>
-          </Popconfirm>
-        </Space>
       ),
     },
   ];

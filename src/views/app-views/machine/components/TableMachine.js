@@ -83,6 +83,10 @@ const TableMachine = () => {
 
   const columns = [
     {
+      title: 'AKSI',
+      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
+    },
+    {
       title: 'KODE',
       dataIndex: 'code',
     },
@@ -98,10 +102,6 @@ const TableMachine = () => {
       title: 'STATUS',
       dataIndex: 'is_active',
       render: (value) => (value ? 'Aktif' : 'Tidak Aktif'),
-    },
-    {
-      title: 'AKSI',
-      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
     },
   ];
 

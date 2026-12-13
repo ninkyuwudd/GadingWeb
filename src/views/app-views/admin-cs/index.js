@@ -101,6 +101,14 @@ const AdminCs = () => {
 
   const columns = [
     {
+      title: t('adminCs.list.table.columns.action'),
+      render: (row) => (
+        <Link to={`${APP_PREFIX_PATH}/admin-cs/booking/${row.id}`}>
+          {t('adminCs.list.table.action.viewButton.label')}
+        </Link>
+      ),
+    },
+    {
       dataIndex: 'number',
       title: t('adminCs.list.table.columns.no'),
       render: (_, __, index) => offset + index + 1,
@@ -161,14 +169,6 @@ const AdminCs = () => {
         const status = statusOptions.find((x) => x.value === value);
         return <Tag color={status.badgeColor}>{status.label}</Tag>;
       },
-    },
-    {
-      title: t('adminCs.list.table.columns.action'),
-      render: (row) => (
-        <Link to={`${APP_PREFIX_PATH}/admin-cs/booking/${row.id}`}>
-          {t('adminCs.list.table.action.viewButton.label')}
-        </Link>
-      ),
     },
   ];
 

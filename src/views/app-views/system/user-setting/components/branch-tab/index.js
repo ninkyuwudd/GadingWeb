@@ -46,6 +46,10 @@ const BranchTab = () => {
 
   const columns = [
     {
+      title: 'AKSI',
+      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
+    },
+    {
       title: 'No.',
       dataIndex: 'number',
     },
@@ -70,10 +74,6 @@ const BranchTab = () => {
       title: 'TGL. DIUBAH',
       dataIndex: 'updated_at',
       render: (value) => !!value && dayjs(value).format('DD-MM-YYYY'),
-    },
-    {
-      title: 'AKSI',
-      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
     },
   ];
 

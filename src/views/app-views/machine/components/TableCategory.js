@@ -48,6 +48,10 @@ const TableCategory = () => {
 
   const columns = [
     {
+      title: 'AKSI',
+      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
+    },
+    {
       title: 'NAMA',
       dataIndex: 'name',
     },
@@ -55,10 +59,6 @@ const TableCategory = () => {
       title: 'STATUS',
       dataIndex: 'is_active',
       render: (value) => (value ? 'Aktif' : 'Tidak Aktif'),
-    },
-    {
-      title: 'AKSI',
-      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
     },
   ];
 

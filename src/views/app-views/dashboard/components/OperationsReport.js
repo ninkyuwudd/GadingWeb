@@ -105,6 +105,14 @@ const OperationsReport = ({ section }) => {
     }
   };
   const issueColumns = [
+    {
+      title: 'Aksi',
+      render: (_, row) => (
+        <Button size="small" onClick={() => beginEdit(row)}>
+          Ubah kategori
+        </Button>
+      ),
+    },
     { title: 'Booking', dataIndex: 'booking_code' },
     { title: 'Dibuat', render: formatDate, dataIndex: 'created_at' },
     { dataIndex: 'branch', title: 'Cabang saat ini' },
@@ -126,14 +134,6 @@ const OperationsReport = ({ section }) => {
       title: 'Kategori tindakan',
       dataIndex: 'action_category',
       render: (v) => report?.action_categories?.[v] || 'Belum dikategorikan',
-    },
-    {
-      title: 'Aksi',
-      render: (_, row) => (
-        <Button size="small" onClick={() => beginEdit(row)}>
-          Ubah kategori
-        </Button>
-      ),
     },
   ];
   const activityColumns = [

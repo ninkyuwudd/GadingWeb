@@ -65,6 +65,12 @@ const Customer = () => {
 
   const columns = [
     {
+      title: 'ACTION',
+      render: (row) => (
+        <Link to={`${APP_PREFIX_PATH}/customer/${row.id}`}>{'Lihat'}</Link>
+      ),
+    },
+    {
       title: 'NO',
       dataIndex: 'number',
       render: (_, __, index) => offset + index + 1,
@@ -93,12 +99,6 @@ const Customer = () => {
             <span>-</span>
           )}
         </>
-      ),
-    },
-    {
-      title: 'ACTION',
-      render: (row) => (
-        <Link to={`${APP_PREFIX_PATH}/customer/${row.id}`}>{'Lihat'}</Link>
       ),
     },
   ];

@@ -193,8 +193,8 @@ const OperationsMap = ({ branchId }) => {
       <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
         ▲ Customer sesuai status pekerjaannya, ● Teknisi yang sedang tidak
         bertugas (lokasi dikirim saat membuka aplikasi dan kira-kira setiap
-        jam). Teknisi yang sedang bertugas diwakili ▲ biru customer-nya. Dimuat
-        ulang otomatis setiap 30 detik
+        jam). Teknisi yang sedang bertugas, termasuk saat menunggu persetujuan
+        customer, tidak ditampilkan. Dimuat ulang otomatis setiap 30 detik
         {dataUpdatedAt
           ? ` (terakhir ${dayjs(dataUpdatedAt).format('HH:mm:ss')})`
           : ''}

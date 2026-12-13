@@ -219,12 +219,6 @@ const SlaBilling = ({ section }) => {
     { title: 'Zona waktu', dataIndex: 'timezone' },
   ];
   const paymentColumns = [
-    { render: dateTime, dataIndex: 'paid_at', title: 'Tanggal bayar' },
-    { render: money, title: 'Nominal', dataIndex: 'amount' },
-    { title: 'Metode', dataIndex: 'method' },
-    { title: 'Referensi', dataIndex: 'reference' },
-    { render: dateTime, title: 'Dibatalkan', dataIndex: 'voided_at' },
-    { title: 'Alasan', dataIndex: 'void_reason' },
     {
       title: 'Aksi',
       render: (_, row) =>
@@ -234,26 +228,14 @@ const SlaBilling = ({ section }) => {
           </Button>
         ),
     },
+    { render: dateTime, dataIndex: 'paid_at', title: 'Tanggal bayar' },
+    { render: money, title: 'Nominal', dataIndex: 'amount' },
+    { title: 'Metode', dataIndex: 'method' },
+    { title: 'Referensi', dataIndex: 'reference' },
+    { render: dateTime, title: 'Dibatalkan', dataIndex: 'voided_at' },
+    { title: 'Alasan', dataIndex: 'void_reason' },
   ];
   const invoiceColumns = [
-    { title: 'Booking', dataIndex: 'booking_code' },
-    { dataIndex: 'branch', title: 'Cabang saat terbit' },
-    { title: 'Pelanggan', dataIndex: 'customer' },
-    { title: 'Terbit', render: dateTime, dataIndex: 'issued_at' },
-    { title: 'Jasa', render: money, dataIndex: 'service_amount' },
-    { render: money, title: 'Sparepart', dataIndex: 'parts_amount' },
-    { render: money, title: 'Tagihan', dataIndex: 'total' },
-    { render: money, dataIndex: 'paid', title: 'Dibayar s.d. cutoff' },
-    { title: 'Sisa', render: money, dataIndex: 'remaining' },
-    {
-      title: 'Status',
-      render: (_, row) =>
-        row.voided_at
-          ? 'Tagihan dibatalkan'
-          : row.excluded
-            ? 'Order batal / ditolak'
-            : 'Aktif',
-    },
     {
       title: 'Aksi',
       render: (_, row) =>
@@ -272,6 +254,24 @@ const SlaBilling = ({ section }) => {
             </Button>
           </Space>
         ),
+    },
+    { title: 'Booking', dataIndex: 'booking_code' },
+    { dataIndex: 'branch', title: 'Cabang saat terbit' },
+    { title: 'Pelanggan', dataIndex: 'customer' },
+    { title: 'Terbit', render: dateTime, dataIndex: 'issued_at' },
+    { title: 'Jasa', render: money, dataIndex: 'service_amount' },
+    { render: money, title: 'Sparepart', dataIndex: 'parts_amount' },
+    { render: money, title: 'Tagihan', dataIndex: 'total' },
+    { render: money, dataIndex: 'paid', title: 'Dibayar s.d. cutoff' },
+    { title: 'Sisa', render: money, dataIndex: 'remaining' },
+    {
+      title: 'Status',
+      render: (_, row) =>
+        row.voided_at
+          ? 'Tagihan dibatalkan'
+          : row.excluded
+            ? 'Order batal / ditolak'
+            : 'Aktif',
     },
   ];
   return (
@@ -431,15 +431,6 @@ const SlaBilling = ({ section }) => {
                 <h4 className="mt-3">Hari libur</h4>
                 <Table
                   columns={[
-                    { title: 'Tanggal', dataIndex: 'date' },
-                    { title: 'Nama', dataIndex: 'name' },
-                    {
-                      title: 'Cabang',
-                      render: (_, r) =>
-                        r.branch_id
-                          ? branchNames[r.branch_id] || r.branch_id
-                          : 'Semua cabang',
-                    },
                     {
                       title: 'Aksi',
                       render: (_, r) => (
@@ -459,6 +450,15 @@ const SlaBilling = ({ section }) => {
                           Hapus
                         </Button>
                       ),
+                    },
+                    { title: 'Tanggal', dataIndex: 'date' },
+                    { title: 'Nama', dataIndex: 'name' },
+                    {
+                      title: 'Cabang',
+                      render: (_, r) =>
+                        r.branch_id
+                          ? branchNames[r.branch_id] || r.branch_id
+                          : 'Semua cabang',
                     },
                   ]}
                   rowKey="id"

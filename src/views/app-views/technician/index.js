@@ -96,6 +96,14 @@ const Technician = () => {
 
   const columns = [
     {
+      title: t('technician.list.table.columns.action'),
+      render: (row) => (
+        <Link to={`${APP_PREFIX_PATH}/technician/booking/${row.id}`}>
+          {t('technician.list.table.action.viewButton.label')}
+        </Link>
+      ),
+    },
+    {
       dataIndex: 'number',
       title: t('technician.list.table.columns.no'),
       render: (_, __, index) => offset + index + 1,
@@ -139,14 +147,6 @@ const Technician = () => {
         const status = statusOptions.find((x) => x.value === value);
         return <Tag color={status.badgeColor}>{status.label}</Tag>;
       },
-    },
-    {
-      title: t('technician.list.table.columns.action'),
-      render: (row) => (
-        <Link to={`${APP_PREFIX_PATH}/technician/booking/${row.id}`}>
-          {t('technician.list.table.action.viewButton.label')}
-        </Link>
-      ),
     },
   ];
 
