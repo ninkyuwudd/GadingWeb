@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import _ from 'lodash';
-import { message } from 'antd';
 import { Col, Form } from 'antd';
 import { Row, Card } from 'antd';
 import { Input, Button } from 'antd';
-import { useAddCustomer } from 'services/api/user';
+import { Alert, message } from 'antd';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import { FORM_RULES } from 'constants/FormRulesConstant';
+import { usePreRegisterCustomer } from 'services/api/user';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 import SelectBranch from 'components/shared-components/Select/SelectBranch';
 import SelectVillage from 'components/shared-components/Select/Region/SelectVillage';
@@ -26,12 +26,15 @@ const AddCustomer = () => {
   const address_city_id = Form.useWatch('address_city_id', form);
   const address_district_id = Form.useWatch('address_district_id', form);
 
-  const { mutate: AddCustomer, isPending: isLoadingAdd } = useAddCustomer({
-    onSuccess: () => {
-      message.success('Tambah customer berhasil!');
-      navigate(`${APP_PREFIX_PATH}/customer`);
-    },
-  });
+  // The customer is pre-registered: e-mail, WhatsApp number and password are
+  // filled in by the customer when activating the account on site.
+  const { mutate: AddCustomer, isPending: isLoadingAdd } =
+    usePreRegisterCustomer({
+      onSuccess: (res) => {
+        message.success('Customer dibuat. Cetak QR Aktivasi dan label mesin.');
+        navigate(`${APP_PREFIX_PATH}/customer/${res?.data_body?.user?.id}`);
+      },
+    });
 
   const onSubmit = (values) => {
     if (!rows?.length) {
@@ -40,12 +43,10 @@ const AddCustomer = () => {
     }
 
     const body = {
-      email: values.email,
       full_name: values.full_name,
       branch_id: values.branch_id,
       address_city: values.address_city,
       company_name: values.company_name,
-      mobile_number: values.mobile_number,
       address_detail: values.address_detail,
       address_village: values.address_village,
       address_city_id: values.address_city_id,
@@ -89,6 +90,12 @@ const AddCustomer = () => {
           onFinish={onSubmit}
         >
           <h4 className="text-primary">Data Customer</h4>
+          <Alert
+            type="info"
+            className="mb-3"
+            message="Email, nomor WhatsApp, dan password diisi customer sendiri saat aktivasi akun di lokasi (dibantu teknisi). Setelah disimpan, cetak QR Aktivasi dan label QR mesin dari halaman detail customer."
+            showIcon
+          />
           <Row gutter={16}>
             <Col lg={8} xl={6} sm={12} span={24}>
               <Form.Item
@@ -106,27 +113,6 @@ const AddCustomer = () => {
                 rules={FORM_RULES.REQUIRED}
               >
                 <Input placeholder="Masukan nama perusahaan" />
-              </Form.Item>
-            </Col>
-            <Col lg={8} xl={6} sm={12} span={24}>
-              <Form.Item
-                name="email"
-                label="Email"
-                rules={[...FORM_RULES.REQUIRED, ...FORM_RULES.EMAIL]}
-              >
-                <Input placeholder="Masukan email" />
-              </Form.Item>
-            </Col>
-            <Col lg={8} xl={6} sm={12} span={24}>
-              <Form.Item
-                rules={[
-                  ...FORM_RULES.REQUIRED,
-                  ...FORM_RULES.MOBILE_PHONE_NUMBER,
-                ]}
-                label="No. Hp"
-                name="mobile_number"
-              >
-                <Input placeholder="Masukan no. hp" />
               </Form.Item>
             </Col>
           </Row>
@@ -227,7 +213,7 @@ const AddCustomer = () => {
           <br />
           <div className="float-right">
             <Button type="primary" htmlType="submit" loading={isLoadingAdd}>
-              Simpan Booking
+              Simpan Customer
             </Button>
           </div>
         </Form>

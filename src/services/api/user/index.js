@@ -76,3 +76,26 @@ export const downloadUserTemplate = () =>
   service.get('/api/v1/admin/user/import-template', {
     responseType: 'blob',
   });
+
+// --- QR flow: customer pre-registration, activation code, machine labels ---
+export const usePreRegisterCustomer = ({ onError, onSuccess } = {}) =>
+  useMutation({
+    onError,
+    onSuccess,
+    mutationKey: ['pre-register-customer'],
+    mutationFn: ({ body }) =>
+      service.post('/api/v1/admin/customer/pre-register', body),
+  });
+
+export const useCustomerActivation = (id) =>
+  useQuery({
+    enabled: !!id,
+    queryKey: ['customer-activation', id],
+    queryFn: () => service.get(`/api/v1/admin/customer/${id}/activation`),
+  });
+
+export const regenerateActivation = (id) =>
+  service.post(`/api/v1/admin/customer/${id}/activation`);
+
+export const getMachineLabels = (params) =>
+  service.get('/api/v1/admin/machine-labels', { params });

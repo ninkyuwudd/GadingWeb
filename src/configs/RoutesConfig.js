@@ -29,6 +29,11 @@ export const openRoutes = [
     path: '/download',
     component: React.lazy(() => import('views/public-views/download')),
   },
+  {
+    key: 'label',
+    path: '/label/:id',
+    component: React.lazy(() => import('views/public-views/label')),
+  },
 ];
 
 export const protectedRoutes = [

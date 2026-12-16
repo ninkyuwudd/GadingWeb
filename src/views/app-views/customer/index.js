@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import i18n from 'lang';
 import { Input } from 'antd';
 import { Form, Button, message } from 'antd';
-import { Col, Row, Card, Table } from 'antd';
+import { Col, Row, Tag, Card, Table } from 'antd';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import { usePagination } from 'utils/hooks/usePaginaton';
 import { useGetTableData } from 'utils/hooks/useGetTableData';
@@ -78,6 +78,12 @@ const Customer = () => {
     {
       dataIndex: 'name',
       title: 'CUSTOMER NAME',
+      render: (name, row) => (
+        <>
+          {name}{' '}
+          {row.is_activated === false && <Tag color="orange">Belum aktivasi</Tag>}
+        </>
+      ),
     },
     {
       title: 'EMAIL',

@@ -19,7 +19,9 @@ import {
 } from '@ant-design/icons';
 
 import TableMachine from './components/TableMachine';
+import ActivationCard from './components/ActivationCard';
 import TableRepairHistory from './components/TableRepairHistory';
+import PrintMachineLabelsButton from './components/MachineLabels';
 
 import './customer-detail.css';
 
@@ -144,6 +146,8 @@ const CustomerView = () => {
             </div>
           </Card>
 
+          <ActivationCard customerId={id} customerName={customer.name} />
+
           <Row gutter={[16, 16]}>
             <Col lg={8} xs={24} sm={12}>
               <div className="customer-stat">
@@ -241,6 +245,11 @@ const CustomerView = () => {
           </Row>
 
           <Section
+            extra={
+              <PrintMachineLabelsButton customerId={id}>
+                Cetak Label QR
+              </PrintMachineLabelsButton>
+            }
             tone="amber"
             title="Mesin pelanggan"
             icon={<ApartmentOutlined />}
