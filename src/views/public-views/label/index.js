@@ -44,8 +44,8 @@ const LabelPage = () => {
           <Button
             type="primary"
             className="gm-no-print"
-            icon={<PrinterOutlined />}
             style={{ marginTop: 24 }}
+            icon={<PrinterOutlined />}
             onClick={() => window.print()}
           >
             Cetak / Simpan PDF
