@@ -1,22 +1,32 @@
 import React from 'react';
 
 import dayjs from 'dayjs';
-import { Table, Button } from 'antd';
+import { Table, Space, Button } from 'antd';
+
+import PrintMachineLabelsButton from './MachineLabels';
 
 const TableMachine = ({
   page,
   machines,
   onSelect,
+  selectedIds,
   onPageChange,
   selectedMachineId,
+  onSelectionChange,
 }) => {
   const columns = [
     {
       title: 'AKSI',
       render: (_, row) => (
-        <Button type="link" onClick={() => onSelect(row)}>
-          {row.id === selectedMachineId ? 'Sedang dilihat' : 'Lihat riwayat'}
-        </Button>
+        <Space size="small">
+          <Button type="link" onClick={() => onSelect(row)}>
+            {row.id === selectedMachineId ? 'Sedang dilihat' : 'Lihat riwayat'}
+          </Button>
+          {/* One sticker for this machine only. */}
+          <PrintMachineLabelsButton size="small" machineIds={[row.id]}>
+            Cetak Label
+          </PrintMachineLabelsButton>
+        </Space>
       ),
     },
     { dataIndex: 'id', title: 'ID MESIN' },
@@ -42,6 +52,11 @@ const TableMachine = ({
       rowClassName={(row) =>
         row.id === selectedMachineId ? 'customer-machine-row--selected' : ''
       }
+      rowSelection={{
+        onChange: onSelectionChange,
+        selectedRowKeys: selectedIds,
+        preserveSelectedRowKeys: true,
+      }}
       pagination={{
         current: page,
         showSizeChanger: false,

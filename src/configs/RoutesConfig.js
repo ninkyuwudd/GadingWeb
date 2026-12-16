@@ -34,6 +34,11 @@ export const openRoutes = [
     path: '/label/:id',
     component: React.lazy(() => import('views/public-views/label')),
   },
+  {
+    key: 'labels',
+    path: '/labels',
+    component: React.lazy(() => import('views/public-views/labels')),
+  },
 ];
 
 export const protectedRoutes = [

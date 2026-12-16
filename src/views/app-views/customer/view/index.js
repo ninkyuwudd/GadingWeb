@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react';
 import i18n from 'lang';
 import dayjs from 'dayjs';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
-import { Col, Row, Card, Alert, Button, message } from 'antd';
+import { Col, Row, Card, Alert, Space, Button, message } from 'antd';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 import { useCustomerOverview, exportCustomerProfile } from 'services/api/user';
 import {
@@ -61,6 +61,7 @@ const CustomerView = () => {
   const { id } = useParams();
   const [page, setPage] = useState(1);
   const [selectedMachine, setSelectedMachine] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [exporting, setExporting] = useState(false);
   const historyRef = useRef(null);
   const {
@@ -246,9 +247,17 @@ const CustomerView = () => {
 
           <Section
             extra={
-              <PrintMachineLabelsButton customerId={id}>
-                Cetak Label QR
-              </PrintMachineLabelsButton>
+              <Space wrap>
+                <PrintMachineLabelsButton
+                  machineIds={selectedIds}
+                  disabled={!selectedIds.length}
+                >
+                  Cetak Terpilih ({selectedIds.length})
+                </PrintMachineLabelsButton>
+                <PrintMachineLabelsButton customerId={id}>
+                  Cetak Semua Label
+                </PrintMachineLabelsButton>
+              </Space>
             }
             tone="amber"
             title="Mesin pelanggan"
@@ -260,6 +269,8 @@ const CustomerView = () => {
               machines={machines}
               onPageChange={setPage}
               onSelect={selectMachine}
+              selectedIds={selectedIds}
+              onSelectionChange={setSelectedIds}
               selectedMachineId={selectedMachine?.id}
             />
           </Section>

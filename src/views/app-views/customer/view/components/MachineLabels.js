@@ -20,7 +20,13 @@ export const MachineLabel = ({ label }) => (
 );
 
 // Prints the stickers of a customer's machines (or of the given machines).
-const PrintMachineLabelsButton = ({ size, children, customerId, machineIds }) => {
+const PrintMachineLabelsButton = ({
+  size,
+  children,
+  disabled,
+  customerId,
+  machineIds,
+}) => {
   const [labels, setLabels] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -57,6 +63,7 @@ const PrintMachineLabelsButton = ({ size, children, customerId, machineIds }) =>
         size={size}
         onClick={load}
         loading={loading}
+        disabled={disabled}
         icon={<PrinterOutlined />}
       >
         {children}
