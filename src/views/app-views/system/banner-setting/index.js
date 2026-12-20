@@ -1,7 +1,8 @@
 import React from 'react';
 
 import i18n from 'lang';
-import { PlusCircleOutlined } from '@ant-design/icons';
+import { Tooltip } from 'antd';
+import { DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { useSelectedDisclosure } from 'utils/hooks/useSelectedDisclosure';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 import {
@@ -60,7 +61,11 @@ const BannerSetting = () => {
             onConfirm={() => deleteBanner({ id: row.id })}
             description="Banner akan hilang dari aplikasi."
           >
-            <a className="text-danger">Hapus</a>
+            <Tooltip title="Hapus">
+              <a aria-label="Hapus" className="text-danger">
+                <DeleteOutlined />
+              </a>
+            </Tooltip>
           </Popconfirm>
         </Space>
       ),

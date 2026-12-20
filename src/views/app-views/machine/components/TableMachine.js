@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 
 import _ from 'lodash';
 import Utils from 'utils';
+import { Tooltip } from 'antd';
+import { EyeOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { PlusCircleOutlined } from '@ant-design/icons';
 import { usePagination } from 'utils/hooks/usePaginaton';
@@ -91,7 +93,11 @@ const TableMachine = () => {
       title: 'AKSI',
       render: (row) => (
         <Space>
-          <a onClick={() => onSelected(row)}>{'Lihat'}</a>
+          <Tooltip title="Lihat">
+            <a aria-label="Lihat" onClick={() => onSelected(row)}>
+              <EyeOutlined />
+            </a>
+          </Tooltip>
           {canDelete && (
             <DeleteAction
               label="mesin"

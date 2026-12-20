@@ -1,6 +1,8 @@
 import React from 'react';
 
 import _ from 'lodash';
+import { Tooltip } from 'antd';
+import { EyeOutlined } from '@ant-design/icons';
 import { PlusCircleOutlined } from '@ant-design/icons';
 import { usePagination } from 'utils/hooks/usePaginaton';
 import { useGetCategoryMachine } from 'services/api/machine';
@@ -49,7 +51,13 @@ const TableCategory = () => {
   const columns = [
     {
       title: 'AKSI',
-      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
+      render: (row) => (
+        <Tooltip title="Lihat">
+          <a aria-label="Lihat" onClick={() => onSelected(row)}>
+            <EyeOutlined />
+          </a>
+        </Tooltip>
+      ),
     },
     {
       title: 'NAMA',

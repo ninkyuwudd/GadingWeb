@@ -4,6 +4,8 @@ import { useSelector } from 'react-redux';
 
 import i18n from 'lang';
 import dayjs from 'dayjs';
+import { Tooltip } from 'antd';
+import { EyeOutlined } from '@ant-design/icons';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import { useGetBooking } from 'services/api/booking';
 import { usePagination } from 'utils/hooks/usePaginaton';
@@ -98,9 +100,14 @@ const Technician = () => {
     {
       title: t('technician.list.table.columns.action'),
       render: (row) => (
-        <Link to={`${APP_PREFIX_PATH}/technician/booking/${row.id}`}>
-          {t('technician.list.table.action.viewButton.label')}
-        </Link>
+        <Tooltip title={t('technician.list.table.action.viewButton.label')}>
+          <Link
+            to={`${APP_PREFIX_PATH}/technician/booking/${row.id}`}
+            aria-label={t('technician.list.table.action.viewButton.label')}
+          >
+            <EyeOutlined />
+          </Link>
+        </Tooltip>
       ),
     },
     {

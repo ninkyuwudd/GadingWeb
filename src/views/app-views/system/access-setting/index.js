@@ -4,9 +4,11 @@ import _ from 'lodash';
 import i18n from 'lang';
 import { Input } from 'antd';
 import { Select } from 'antd';
+import { Tooltip } from 'antd';
 import { Form, Button } from 'antd';
 import { Col, Row, Card, Table } from 'antd';
 import { useGetRole } from 'services/api/role';
+import { EyeOutlined } from '@ant-design/icons';
 import { PlusCircleOutlined } from '@ant-design/icons';
 import { useSelectedDisclosure } from 'utils/hooks/useSelectedDisclosure';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
@@ -40,9 +42,14 @@ const AccessSetting = () => {
     {
       title: t('accessSetting.table.columns.action'),
       render: (row) => (
-        <a onClick={() => onSelected(row)}>
-          {t('accessSetting.table.action.viewButton.label')}
-        </a>
+        <Tooltip title={t('accessSetting.table.action.viewButton.label')}>
+          <a
+            onClick={() => onSelected(row)}
+            aria-label={t('accessSetting.table.action.viewButton.label')}
+          >
+            <EyeOutlined />
+          </a>
+        </Tooltip>
       ),
     },
     {

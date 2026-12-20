@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { Modal, message, Typography } from 'antd';
-import { ExclamationCircleFilled } from '@ant-design/icons';
+import { Modal, Tooltip, message, Typography } from 'antd';
+import { DeleteOutlined, ExclamationCircleFilled } from '@ant-design/icons';
 
 /**
  * "Hapus" link that asks for confirmation first. The server refuses (and the
@@ -30,9 +30,15 @@ const DeleteAction = ({ name, label, onDelete, onDeleted }) => {
       },
     });
   return (
-    <Typography.Link type="danger" onClick={confirm}>
-      Hapus
-    </Typography.Link>
+    <Tooltip title={`Hapus ${label}`}>
+      <Typography.Link
+        type="danger"
+        onClick={confirm}
+        aria-label={`Hapus ${label}`}
+      >
+        <DeleteOutlined />
+      </Typography.Link>
+    </Tooltip>
   );
 };
 

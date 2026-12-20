@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 
 import i18n from 'lang';
 import dayjs from 'dayjs';
+import { Tooltip } from 'antd';
+import { EyeOutlined } from '@ant-design/icons';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import { useGetBooking } from 'services/api/booking';
 import { usePagination } from 'utils/hooks/usePaginaton';
@@ -97,9 +99,14 @@ const HeadTechnician = () => {
     {
       title: t('headTechnician.list.table.columns.action'),
       render: (row) => (
-        <Link to={`${APP_PREFIX_PATH}/head-technician/booking/${row.id}`}>
-          {t('headTechnician.list.table.action.viewButton.label')}
-        </Link>
+        <Tooltip title={t('headTechnician.list.table.action.viewButton.label')}>
+          <Link
+            to={`${APP_PREFIX_PATH}/head-technician/booking/${row.id}`}
+            aria-label={t('headTechnician.list.table.action.viewButton.label')}
+          >
+            <EyeOutlined />
+          </Link>
+        </Tooltip>
       ),
     },
     {

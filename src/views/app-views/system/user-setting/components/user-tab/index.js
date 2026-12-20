@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import dayjs from 'dayjs';
+import { Tooltip } from 'antd';
 import { useGetUser } from 'services/api/user';
+import { EyeOutlined } from '@ant-design/icons';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import { PlusCircleOutlined } from '@ant-design/icons';
 import { deleteUser } from 'services/api/data-deletion';
@@ -71,7 +73,11 @@ const UserTab = () => {
       title: 'AKSI',
       render: (row) => (
         <Space>
-          <a onClick={() => onSelected(row)}>{'Lihat'}</a>
+          <Tooltip title="Lihat">
+            <a aria-label="Lihat" onClick={() => onSelected(row)}>
+              <EyeOutlined />
+            </a>
+          </Tooltip>
           {canDelete && (
             <DeleteAction
               name={row.name}

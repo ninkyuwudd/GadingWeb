@@ -1,6 +1,8 @@
 import React from 'react';
 
 import dayjs from 'dayjs';
+import { Tooltip } from 'antd';
+import { EyeOutlined } from '@ant-design/icons';
 import { useGetBranch } from 'services/api/branch';
 import { PlusCircleOutlined } from '@ant-design/icons';
 import { usePagination } from 'utils/hooks/usePaginaton';
@@ -53,7 +55,11 @@ const BranchTab = () => {
       title: 'AKSI',
       render: (row) => (
         <Space>
-          <a onClick={() => onSelected(row)}>{'Lihat'}</a>
+          <Tooltip title="Lihat">
+            <a aria-label="Lihat" onClick={() => onSelected(row)}>
+              <EyeOutlined />
+            </a>
+          </Tooltip>
           {canDelete && (
             <DeleteAction
               label="cabang"

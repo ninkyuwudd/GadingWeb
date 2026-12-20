@@ -3,10 +3,12 @@ import { useSelector } from 'react-redux';
 
 import i18n from 'lang';
 import dayjs from 'dayjs';
+import { Tooltip } from 'antd';
 import { Divider } from 'antd';
 import { faker } from '@faker-js/faker';
 import { Col, Row, Card, Table } from 'antd';
 import { APP_NAME } from 'configs/AppConfig';
+import { EyeOutlined } from '@ant-design/icons';
 import { DATE_FORMAT_DD_MM_YYYY } from 'constants/DateConstant';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 import {
@@ -36,9 +38,19 @@ export const Dashboard = () => {
     {
       title: t('dashboard.upcomingService.table.columns.action.title'),
       render: () => (
-        <a>
-          {t('dashboard.upcomingService.table.columns.action.viewButton.label')}
-        </a>
+        <Tooltip
+          title={t(
+            'dashboard.upcomingService.table.columns.action.viewButton.label'
+          )}
+        >
+          <a
+            aria-label={t(
+              'dashboard.upcomingService.table.columns.action.viewButton.label'
+            )}
+          >
+            <EyeOutlined />
+          </a>
+        </Tooltip>
       ),
     },
   ];

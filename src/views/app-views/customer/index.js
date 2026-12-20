@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 
 import i18n from 'lang';
 import { Input } from 'antd';
+import { Tooltip } from 'antd';
 import { Form, Button, message } from 'antd';
+import { EyeOutlined } from '@ant-design/icons';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import { Col, Row, Tag, Card, Space, Table } from 'antd';
 import { usePagination } from 'utils/hooks/usePaginaton';
@@ -72,7 +74,14 @@ const Customer = () => {
       title: 'ACTION',
       render: (row) => (
         <Space>
-          <Link to={`${APP_PREFIX_PATH}/customer/${row.id}`}>{'Lihat'}</Link>
+          <Tooltip title="Lihat">
+            <Link
+              aria-label="Lihat"
+              to={`${APP_PREFIX_PATH}/customer/${row.id}`}
+            >
+              <EyeOutlined />
+            </Link>
+          </Tooltip>
           {canDelete && (
             <DeleteAction
               name={row.name}

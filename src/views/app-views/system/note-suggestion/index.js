@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
 
 import i18n from 'lang';
-import { ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
+import { Tooltip } from 'antd';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
+import {
+  DeleteOutlined,
+  ArrowUpOutlined,
+  ArrowDownOutlined,
+} from '@ant-design/icons';
 import {
   Card,
   Form,
@@ -91,7 +96,11 @@ const NoteSuggestionSetting = () => {
             okButtonProps={{ danger: true }}
             onConfirm={() => remove({ id: row.id })}
           >
-            <Typography.Link type="danger">Hapus</Typography.Link>
+            <Tooltip title="Hapus">
+              <Typography.Link type="danger" aria-label="Hapus">
+                <DeleteOutlined />
+              </Typography.Link>
+            </Tooltip>
           </Popconfirm>
         </Space>
       ),
