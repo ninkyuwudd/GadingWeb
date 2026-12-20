@@ -4,9 +4,12 @@ import dayjs from 'dayjs';
 import { useGetBranch } from 'services/api/branch';
 import { PlusCircleOutlined } from '@ant-design/icons';
 import { usePagination } from 'utils/hooks/usePaginaton';
+import { deleteBranch } from 'services/api/data-deletion';
+import { useCanDelete } from 'utils/hooks/useMenuActions';
 import { useGetTableData } from 'utils/hooks/useGetTableData';
-import { Col, Row, Form, Input, Table, Select, Button } from 'antd';
+import DeleteAction from 'components/shared-components/DeleteAction';
 import { useSelectedDisclosure } from 'utils/hooks/useSelectedDisclosure';
+import { Col, Row, Form, Input, Space, Table, Select, Button } from 'antd';
 
 import ModalForm from './components/ModalForm';
 
@@ -44,14 +47,31 @@ const BranchTab = () => {
     data: data?.data_body?.branches_paginated?.data,
   });
 
+  const canDelete = useCanDelete('userSetting');
   const columns = [
     {
       title: 'AKSI',
-      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
+      render: (row) => (
+        <Space>
+          <a onClick={() => onSelected(row)}>{'Lihat'}</a>
+          {canDelete && (
+            <DeleteAction
+              label="cabang"
+              name={row.name}
+              onDeleted={refetch}
+              onDelete={() => deleteBranch(row.id)}
+            />
+          )}
+        </Space>
+      ),
     },
     {
       title: 'No.',
       dataIndex: 'number',
+    },
+    {
+      title: 'KODE',
+      dataIndex: 'code',
     },
     {
       title: 'NAME',

@@ -7,10 +7,41 @@ import navigationConfig from 'configs/NavigationConfig';
 
 const actionOptions = ['VIEW', 'ADD', 'EDIT', 'DELETE'];
 
+const actionLabels = {
+  EDIT: 'Ubah',
+  ADD: 'Tambah',
+  VIEW: 'Lihat',
+  DELETE: 'Hapus',
+};
+
+// What each page can really do; only these are offered. Menus not listed
+// can only be viewed (e.g. reports).
+const menuActions = {
+  machine: actionOptions,
+  customer: actionOptions,
+  userSetting: actionOptions,
+  bannerSetting: actionOptions,
+  technician: ['VIEW', 'EDIT'],
+  headTechnician: ['VIEW', 'EDIT'],
+  adminCs: ['VIEW', 'ADD', 'EDIT'],
+  noteSuggestionSetting: actionOptions,
+  accessSetting: ['VIEW', 'ADD', 'EDIT'],
+};
+
+export const getMenuActions = (name) => menuActions[name] || ['VIEW'];
+
+// Menus whose visibility does not depend on this setting (shown as a hint).
+const fixedAccessNote = (page) => {
+  if (page.superAdminOnly) return 'Khusus Super Admin';
+  if (page.userTypes) return 'Otomatis untuk Admin & Super Admin';
+  return null;
+};
+
 const TreeChildren = ({
   name,
   title,
   disabled,
+  fixedNote,
   checkedKeys,
   submenu = [],
   onCheckedKeys,
@@ -24,7 +55,9 @@ const TreeChildren = ({
     setValue(_.find(selectedAccessMenus, (x) => x.name === name)?.actions);
   }, [name, selectedAccessMenus]);
 
-  const onChange = (actions) => {
+  const onChange = (picked) => {
+    const allowed = getMenuActions(name);
+    const actions = (picked || []).filter((action) => allowed.includes(action));
     let checked = checkedKeys;
     let selected = selectedAccessMenus;
     const index = selected.findIndex((x) => x.name === name);
@@ -49,11 +82,11 @@ const TreeChildren = ({
 
   const options = useMemo(
     () =>
-      _.map(actionOptions, (opt) => ({
-        label: opt,
+      _.map(getMenuActions(name), (opt) => ({
         value: opt,
+        label: actionLabels[opt],
       })),
-    []
+    [name]
   );
 
   return !submenu.length ? (
@@ -61,14 +94,19 @@ const TreeChildren = ({
       <div>{t(title)}</div>
       <Select
         id={title}
-        value={value}
         mode="multiple"
         options={options}
         onChange={onChange}
         disabled={disabled}
         style={{ width: '250px' }}
         placeholder={t('general.select')}
+        value={value?.filter((action) => getMenuActions(name).includes(action))}
       />
+      {fixedNote && (
+        <div>
+          <small>{fixedNote}</small>
+        </div>
+      )}
     </div>
   ) : (
     t(title)
@@ -111,6 +149,7 @@ const SelectAccess = ({ onChange, value = [] }) => {
             submenu={page.submenu}
             checkedKeys={checkedKeys}
             onCheckedKeys={setCheckedKeys}
+            fixedNote={fixedAccessNote(page)}
             selectedAccessMenus={selectedAccessMenus}
             onSelectedAccessMenus={setSelectedAccessMenus}
           />

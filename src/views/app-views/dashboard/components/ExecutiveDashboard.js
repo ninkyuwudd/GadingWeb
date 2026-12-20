@@ -9,6 +9,7 @@ import { useGetBooking } from 'services/api/booking';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 import SelectBranch from 'components/shared-components/Select/SelectBranch';
 import ServiceExportButton from 'components/shared-components/ServiceExportButton';
+import TechnicianStatusCard from 'components/shared-components/TechnicianStatusCard';
 import {
   usePerformanceReport,
   exportPerformanceReport,
@@ -104,6 +105,7 @@ const ExecutiveDashboard = ({ section = 'summary' }) => {
   const detailParams = {
     page,
     size: 10,
+    sort: 'branch_time',
     status: params.status,
     branch_ids: params.branch_ids,
     to_created_date: params.date_to,
@@ -262,7 +264,7 @@ const ExecutiveDashboard = ({ section = 'summary' }) => {
             <Col md={8} xs={24}>
               <Form.Item
                 name="period"
-                label="Periode order dibuat"
+                label="Periode"
                 rules={[{ required: true }]}
               >
                 <DatePicker.RangePicker
@@ -275,10 +277,7 @@ const ExecutiveDashboard = ({ section = 'summary' }) => {
               </Form.Item>
             </Col>
             <Col md={8} xs={24}>
-              <Form.Item
-                name="branch_ids"
-                label="Cabang penanggung jawab saat ini"
-              >
+              <Form.Item label="Cabang" name="branch_ids">
                 <SelectBranch
                   mode="multiple"
                   placeholder="Semua cabang"
@@ -287,7 +286,7 @@ const ExecutiveDashboard = ({ section = 'summary' }) => {
               </Form.Item>
             </Col>
             <Col md={8} xs={24}>
-              <Form.Item name="technician_id" label="Teknisi saat ini">
+              <Form.Item label="Teknisi" name="technician_id">
                 <Select
                   options={(technicians?.data_body?.users || []).map((u) => ({
                     label: u.name,
@@ -301,7 +300,7 @@ const ExecutiveDashboard = ({ section = 'summary' }) => {
               </Form.Item>
             </Col>
             <Col md={8} xs={24}>
-              <Form.Item name="service_type" label="Jenis layanan">
+              <Form.Item label="Layanan" name="service_type">
                 <Select
                   options={[
                     { label: 'Servis', value: 'SERVICES' },
@@ -312,7 +311,7 @@ const ExecutiveDashboard = ({ section = 'summary' }) => {
               </Form.Item>
             </Col>
             <Col md={8} xs={24}>
-              <Form.Item name="status" label="Status saat ini">
+              <Form.Item name="status" label="Status">
                 <Select options={statusOptions} allowClear />
               </Form.Item>
             </Col>
@@ -732,6 +731,7 @@ const ExecutiveDashboard = ({ section = 'summary' }) => {
           branchId={branchIds?.length === 1 ? branchIds[0] : undefined}
         />
       )}
+      {section === 'summary' && <TechnicianStatusCard className="mt-3" />}
       {section === 'summary' && <StorageUsageCard />}
     </LayoutContainer>
   );

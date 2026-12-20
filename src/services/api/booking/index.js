@@ -28,8 +28,9 @@ export const useAcceptBooking = ({ onError, onSuccess } = {}) =>
     onError,
     onSuccess,
     mutationKey: ['accept-booking'],
-    mutationFn: ({ branch_id, service_id }) =>
+    mutationFn: ({ note, branch_id, service_id }) =>
       service.put(`/api/v1/admin/service/${service_id}/accepted`, {
+        note,
         branch_id,
       }),
   });

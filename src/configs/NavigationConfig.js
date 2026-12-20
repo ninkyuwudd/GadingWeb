@@ -38,14 +38,25 @@ const navTree = [
       ['sla', 'reportSla'],
       ['billing', 'reportBilling'],
       ['system', 'reportSystem'],
-    ].map(([key, title]) => ({
-      submenu: [],
-      breadcrumb: false,
-      superAdminOnly: true,
-      key: `reports-${key}`,
-      title: `pages.${title}`,
-      path: `${APP_PREFIX_PATH}/reports/${key}`,
-    })),
+    ]
+      .map(([key, title]) => ({
+        submenu: [],
+        breadcrumb: false,
+        superAdminOnly: true,
+        key: `reports-${key}`,
+        title: `pages.${title}`,
+        path: `${APP_PREFIX_PATH}/reports/${key}`,
+      }))
+      .concat([
+        {
+          submenu: [],
+          breadcrumb: false,
+          key: 'reports-journey',
+          title: 'pages.reportJourney',
+          userTypes: ['ADMIN', 'SUPER_ADMIN'],
+          path: `${APP_PREFIX_PATH}/reports/journey`,
+        },
+      ]),
   },
   {
     key: 'system',
@@ -74,6 +85,14 @@ const navTree = [
         key: 'bannerSetting',
         title: 'pages.bannerSetting',
         path: `${APP_PREFIX_PATH}/system/banner-setting`,
+      },
+      {
+        submenu: [],
+        breadcrumb: false,
+        key: 'noteSuggestionSetting',
+        userTypes: ['ADMIN', 'SUPER_ADMIN'],
+        title: 'pages.noteSuggestionSetting',
+        path: `${APP_PREFIX_PATH}/system/note-suggestion`,
       },
     ],
   },

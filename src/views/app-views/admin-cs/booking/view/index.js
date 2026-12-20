@@ -189,8 +189,8 @@ const BookingView = () => {
                 subtitle="Penerimaan booking dan riwayat perpindahan cabang"
               >
                 <ServiceBranchControl
-                  onAccept={(branch_id) =>
-                    acceptBooking({ branch_id, service_id: id })
+                  onAccept={(branch_id, note) =>
+                    acceptBooking({ note, branch_id, service_id: id })
                   }
                   booking={bookingDetail}
                   onRefresh={reftechBooking}

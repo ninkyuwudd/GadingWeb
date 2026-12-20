@@ -169,7 +169,7 @@ const AdvancedAnalysis = ({ section }) => {
       >
         <Row gutter={16}>
           <Col md={6} xs={24}>
-            <Form.Item name="period" label="Periode analisis">
+            <Form.Item name="period" label="Periode">
               <DatePicker.RangePicker
                 disabledDate={(date) =>
                   date && date.isAfter(dayjs().endOf('day'))
@@ -180,10 +180,7 @@ const AdvancedAnalysis = ({ section }) => {
             </Form.Item>
           </Col>
           <Col md={6} xs={24}>
-            <Form.Item
-              name="branch_ids"
-              label="Cabang penanggung jawab saat ini"
-            >
+            <Form.Item label="Cabang" name="branch_ids">
               <SelectBranch
                 mode="multiple"
                 placeholder="Semua cabang"
@@ -192,7 +189,7 @@ const AdvancedAnalysis = ({ section }) => {
             </Form.Item>
           </Col>
           <Col md={6} xs={24}>
-            <Form.Item name="repeat_days" label="Jarak kandidat service ulang">
+            <Form.Item name="repeat_days" label="Service ulang">
               <Select
                 options={[
                   { value: 30, label: '30 hari' },
@@ -206,10 +203,7 @@ const AdvancedAnalysis = ({ section }) => {
             </Form.Item>
           </Col>
           <Col md={6} xs={24}>
-            <Form.Item
-              name="inactive_days"
-              label="Pelanggan tidak aktif setelah"
-            >
+            <Form.Item label="Tidak aktif" name="inactive_days">
               <Select
                 options={[
                   { value: 90, label: '90 hari' },
@@ -222,10 +216,7 @@ const AdvancedAnalysis = ({ section }) => {
         </Row>
         <Row gutter={16}>
           <Col md={8} xs={24}>
-            <Form.Item
-              name="review_technician_id"
-              label="Teknisi untuk filter review"
-            >
+            <Form.Item label="Teknisi" name="review_technician_id">
               <Select
                 options={(technicianData?.data_body?.users || []).map((u) => ({
                   value: u.id,
@@ -239,7 +230,7 @@ const AdvancedAnalysis = ({ section }) => {
             </Form.Item>
           </Col>
           <Col md={8} xs={24}>
-            <Form.Item name="review_rating" label="Rating review">
+            <Form.Item label="Rating" name="review_rating">
               <Select
                 options={[1, 2, 3, 4, 5].map((value) => ({
                   value,

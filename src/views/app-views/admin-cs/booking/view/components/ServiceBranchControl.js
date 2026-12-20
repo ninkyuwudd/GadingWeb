@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 import { Form, Input, Modal, Button, message } from 'antd';
 import { transferServiceBranch } from 'services/api/booking';
+import AdminNoteInput from 'components/shared-components/AdminNoteInput';
 import ServiceBranchSelect from 'components/shared-components/ServiceBranchSelect';
 
 const ServiceBranchControl = ({ booking, onAccept, onRefresh }) => {
@@ -14,6 +15,7 @@ const ServiceBranchControl = ({ booking, onAccept, onRefresh }) => {
   const open = (nextMode) => {
     const branches = booking.customer?.branches || [];
     form.setFieldsValue({
+      note: '',
       reason: '',
       branch_id:
         nextMode === 'accept' && branches.length === 1
@@ -25,7 +27,7 @@ const ServiceBranchControl = ({ booking, onAccept, onRefresh }) => {
   const submit = async (values) => {
     setLoading(true);
     try {
-      if (mode === 'accept') await onAccept(values.branch_id);
+      if (mode === 'accept') await onAccept(values.branch_id, values.note);
       else {
         await transferServiceBranch(booking.id, values);
         message.success('Cabang berhasil diperbarui');
@@ -88,6 +90,15 @@ const ServiceBranchControl = ({ booking, onAccept, onRefresh }) => {
           >
             <ServiceBranchSelect />
           </Form.Item>
+          {mode === 'accept' && (
+            <Form.Item
+              name="note"
+              label="Catatan untuk pesanan (opsional)"
+              extra="Tampil untuk admin, teknisi, dan customer. Tidak bisa diubah setelah disimpan."
+            >
+              <AdminNoteInput />
+            </Form.Item>
+          )}
           {mode === 'transfer' && (
             <Form.Item
               rules={[

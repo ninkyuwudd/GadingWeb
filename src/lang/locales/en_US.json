@@ -13,7 +13,8 @@
     "reportRepeat": "Repeat Service & Warranty",
     "reportSla": "Status & SLA",
     "reportBilling": "Invoices & Payments",
-    "reportSystem": "System Activity"
+    "reportSystem": "System Activity",
+    "reportJourney": "Order Journey"
   },
   "sidenav": {
     "dashboard": "Dashboard"

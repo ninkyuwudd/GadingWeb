@@ -184,7 +184,7 @@ const OperationsReport = ({ section }) => {
             </Form.Item>
           </Col>
           <Col md={4} xs={24}>
-            <Form.Item name="issue_category" label="Kategori kerusakan">
+            <Form.Item label="Kerusakan" name="issue_category">
               <Select
                 options={[
                   ...issueOptions,
@@ -195,7 +195,7 @@ const OperationsReport = ({ section }) => {
             </Form.Item>
           </Col>
           <Col md={4} xs={24}>
-            <Form.Item name="event_type" label="Jenis aktivitas">
+            <Form.Item name="event_type" label="Aktivitas">
               <Select
                 options={Object.entries(eventLabels).map(([value, label]) => ({
                   value,

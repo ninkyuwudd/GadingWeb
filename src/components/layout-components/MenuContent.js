@@ -64,6 +64,7 @@ const getUserAccessMenu = ({ userType, menuItems, accessMenus }) => {
         let findMenu = _.find(accessMenus, (x) => x.name === item.key);
         if (
           item.alwaysVisible ||
+          item.userTypes?.includes(userType) ||
           (item.superAdminOnly && userType === 'SUPER_ADMIN') ||
           (!item.superAdminOnly && findMenu)
         )
@@ -81,6 +82,7 @@ const getSideNavMenuItem = (navItem) =>
   navItem.map((nav) => {
     return {
       key: nav.key,
+      userTypes: nav.userTypes,
       alwaysVisible: nav.alwaysVisible,
       superAdminOnly: nav.superAdminOnly,
       label: (
@@ -100,6 +102,7 @@ const getTopNavMenuItem = (navItem) =>
   navItem.map((nav) => {
     return {
       key: nav.key,
+      userTypes: nav.userTypes,
       alwaysVisible: nav.alwaysVisible,
       superAdminOnly: nav.superAdminOnly,
       label: (

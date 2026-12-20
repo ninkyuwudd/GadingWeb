@@ -18,6 +18,7 @@ import { GOOGLE_MAPS_API_KEY } from 'configs/AppConfig';
 import { useGetDashboardAnalytic } from 'services/api/dashboard';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 import SelectBranch from 'components/shared-components/Select/SelectBranch';
+import TechnicianStatusCard from 'components/shared-components/TechnicianStatusCard';
 
 import QualityWorkflows from './components/QualityWorkflows';
 import ExecutiveDashboard from './components/ExecutiveDashboard';
@@ -491,6 +492,9 @@ const LegacyDashboard = () => {
         </Col>
       </Row>
       <TechnicianLocations branchId={branchId} />
+      {['ADMIN', 'HEAD_TECH'].includes(userType) && (
+        <TechnicianStatusCard className="mt-3" />
+      )}
       {['ADMIN', 'HEAD_TECH'].includes(userType) && (
         <Card className="mt-3" title="Komplain dan garansi">
           <QualityWorkflows

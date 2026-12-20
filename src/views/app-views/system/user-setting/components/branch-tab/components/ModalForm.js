@@ -39,6 +39,7 @@ const ModalForm = ({ open, onClose, selected, onSuccess, isEditing }) => {
     const body = {
       name: values.name,
       city_ids: values.city_ids,
+      code: values.code || undefined,
       description: values.description,
       is_active: values.is_active ? 1 : 0,
     };
@@ -56,6 +57,7 @@ const ModalForm = ({ open, onClose, selected, onSuccess, isEditing }) => {
       const branchData = data?.data_body?.branch ?? {};
       form.setFieldsValue({
         name: branchData.name,
+        code: branchData.code,
         is_active: !!branchData.is_active,
         description: branchData.description,
         city_ids: branchData?.cities?.map((item) => item.id),
@@ -100,6 +102,16 @@ const ModalForm = ({ open, onClose, selected, onSuccess, isEditing }) => {
       >
         <Form.Item name="name" label="Nama Cabang" rules={FORM_RULES.REQUIRED}>
           <Input placeholder="Masukan nama cabang" />
+        </Form.Item>
+        <Form.Item
+          rules={[
+            { pattern: /^[0-9]{3}$/, message: 'Kode cabang harus 3 angka' },
+          ]}
+          name="code"
+          label="Kode Cabang"
+          extra="3 angka, dipakai di depan nomor pesanan (contoh 001-26120001). Kosongkan untuk nomor otomatis."
+        >
+          <Input maxLength={3} placeholder="Otomatis" />
         </Form.Item>
         <Form.Item label="City" name="city_ids" rules={FORM_RULES.REQUIRED}>
           <SelectSearchCity mode="multiple" />

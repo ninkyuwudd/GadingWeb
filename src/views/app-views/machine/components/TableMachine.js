@@ -5,7 +5,10 @@ import Utils from 'utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { PlusCircleOutlined } from '@ant-design/icons';
 import { usePagination } from 'utils/hooks/usePaginaton';
+import { useCanDelete } from 'utils/hooks/useMenuActions';
 import { useGetTableData } from 'utils/hooks/useGetTableData';
+import { deleteMasterMachine } from 'services/api/data-deletion';
+import DeleteAction from 'components/shared-components/DeleteAction';
 import { useSelectedDisclosure } from 'utils/hooks/useSelectedDisclosure';
 import { useGetAllMachine, useGetCategoryMachine } from 'services/api/machine';
 import {
@@ -15,6 +18,7 @@ import {
   // Spin,
   Input,
   Table,
+  Space,
   Select,
   Button,
   // Pagination,
@@ -81,10 +85,23 @@ const TableMachine = () => {
     total: data?.data_body?.master_machine_paginated?.total,
   });
 
+  const canDelete = useCanDelete('machine');
   const columns = [
     {
       title: 'AKSI',
-      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
+      render: (row) => (
+        <Space>
+          <a onClick={() => onSelected(row)}>{'Lihat'}</a>
+          {canDelete && (
+            <DeleteAction
+              label="mesin"
+              name={row.name}
+              onDeleted={onRefetch}
+              onDelete={() => deleteMasterMachine(row.id)}
+            />
+          )}
+        </Space>
+      ),
     },
     {
       title: 'KODE',

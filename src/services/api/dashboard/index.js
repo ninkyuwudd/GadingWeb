@@ -20,6 +20,19 @@ export const exportPerformanceReport = (params) =>
     responseType: 'blob',
   });
 
+export const useOrderJourney = (params) =>
+  useQuery({
+    queryKey: ['order-journey', params],
+    enabled: !!params.date_from && !!params.date_to,
+    queryFn: () => service.get('/api/v1/admin/order-journey', { params }),
+  });
+
+export const exportOrderJourney = (params) =>
+  service.get('/api/v1/admin/order-journey/export', {
+    params,
+    responseType: 'blob',
+  });
+
 export const useAdvancedReport = (params) =>
   useQuery({
     queryKey: ['advanced-report', params],

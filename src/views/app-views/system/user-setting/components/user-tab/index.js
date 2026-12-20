@@ -1,13 +1,18 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import dayjs from 'dayjs';
 import { useGetUser } from 'services/api/user';
+import { APP_PREFIX_PATH } from 'configs/AppConfig';
 import { PlusCircleOutlined } from '@ant-design/icons';
+import { deleteUser } from 'services/api/data-deletion';
 import { usePagination } from 'utils/hooks/usePaginaton';
+import { useCanDelete } from 'utils/hooks/useMenuActions';
 import { useGetTableData } from 'utils/hooks/useGetTableData';
-import { Col, Row, Form, Table, Input, Button, Select } from 'antd';
+import DeleteAction from 'components/shared-components/DeleteAction';
 import SelectRole from 'components/shared-components/Select/SelectRole';
 import { useSelectedDisclosure } from 'utils/hooks/useSelectedDisclosure';
+import { Col, Row, Form, Space, Table, Input, Button, Select } from 'antd';
 import SelectBranch from 'components/shared-components/Select/SelectBranch';
 
 import ModalForm from './components/ModalForm';
@@ -60,10 +65,23 @@ const UserTab = () => {
     HEAD_TECH: 'Kepala Teknisi',
   };
 
+  const canDelete = useCanDelete('userSetting');
   const columns = [
     {
       title: 'AKSI',
-      render: (row) => <a onClick={() => onSelected(row)}>{'Lihat'}</a>,
+      render: (row) => (
+        <Space>
+          <a onClick={() => onSelected(row)}>{'Lihat'}</a>
+          {canDelete && (
+            <DeleteAction
+              name={row.name}
+              label="pengguna"
+              onDeleted={refetch}
+              onDelete={() => deleteUser(row.id)}
+            />
+          )}
+        </Space>
+      ),
     },
     {
       title: 'No.',
@@ -72,6 +90,14 @@ const UserTab = () => {
     {
       title: 'NAMA',
       dataIndex: 'name',
+      render: (name, row) =>
+        ['TECH', 'HEAD_TECH'].includes(row.type) ? (
+          <Link to={`${APP_PREFIX_PATH}/technician-profile/${row.id}`}>
+            {name}
+          </Link>
+        ) : (
+          name
+        ),
     },
     {
       title: 'EMAIL',

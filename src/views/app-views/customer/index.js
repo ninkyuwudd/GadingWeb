@@ -4,11 +4,14 @@ import { Link } from 'react-router-dom';
 import i18n from 'lang';
 import { Input } from 'antd';
 import { Form, Button, message } from 'antd';
-import { Col, Row, Tag, Card, Table } from 'antd';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
+import { Col, Row, Tag, Card, Space, Table } from 'antd';
 import { usePagination } from 'utils/hooks/usePaginaton';
+import { useCanDelete } from 'utils/hooks/useMenuActions';
+import { deleteCustomer } from 'services/api/data-deletion';
 import { useGetTableData } from 'utils/hooks/useGetTableData';
 import { useGetUser, exportCustomerMaster } from 'services/api/user';
+import DeleteAction from 'components/shared-components/DeleteAction';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 
 const Customer = () => {
@@ -53,7 +56,8 @@ const Customer = () => {
     }
   };
 
-  const { data, isFetching } = useGetUser({
+  const canDelete = useCanDelete('customer');
+  const { data, refetch, isFetching } = useGetUser({
     params: filterParams,
   });
 
@@ -67,7 +71,17 @@ const Customer = () => {
     {
       title: 'ACTION',
       render: (row) => (
-        <Link to={`${APP_PREFIX_PATH}/customer/${row.id}`}>{'Lihat'}</Link>
+        <Space>
+          <Link to={`${APP_PREFIX_PATH}/customer/${row.id}`}>{'Lihat'}</Link>
+          {canDelete && (
+            <DeleteAction
+              name={row.name}
+              label="customer"
+              onDeleted={refetch}
+              onDelete={() => deleteCustomer(row.id)}
+            />
+          )}
+        </Space>
       ),
     },
     {
@@ -81,7 +95,9 @@ const Customer = () => {
       render: (name, row) => (
         <>
           {name}{' '}
-          {row.is_activated === false && <Tag color="orange">Belum aktivasi</Tag>}
+          {row.is_activated === false && (
+            <Tag color="orange">Belum aktivasi</Tag>
+          )}
         </>
       ),
     },

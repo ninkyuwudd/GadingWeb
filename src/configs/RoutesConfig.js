@@ -43,6 +43,18 @@ export const openRoutes = [
 
 export const protectedRoutes = [
   {
+    key: 'reports-journey',
+    meta: { showAccess: true },
+    path: `${APP_PREFIX_PATH}/reports/journey`,
+    component: React.lazy(() => import('views/app-views/reports/journey')),
+  },
+  {
+    key: 'technician-profile',
+    meta: { showAccess: true },
+    path: `${APP_PREFIX_PATH}/technician-profile/:id`,
+    component: React.lazy(() => import('views/app-views/technician-profile')),
+  },
+  {
     key: 'reports',
     meta: { showAccess: true },
     path: `${APP_PREFIX_PATH}/reports/:section`,
@@ -73,6 +85,13 @@ export const protectedRoutes = [
     path: `${APP_PREFIX_PATH}/system/banner-setting`,
     component: React.lazy(
       () => import('views/app-views/system/banner-setting')
+    ),
+  },
+  {
+    key: 'noteSuggestionSetting',
+    path: `${APP_PREFIX_PATH}/system/note-suggestion`,
+    component: React.lazy(
+      () => import('views/app-views/system/note-suggestion')
     ),
   },
   {
