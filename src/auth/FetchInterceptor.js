@@ -34,27 +34,27 @@ service.interceptors.response.use(
     return response.data;
   },
   (error) => {
-    // let defaultErrorMessage = 'Internal Server Error';
-    let defaultErrorMessage = 'Sedang Offline / Internet Putus';
-    let errorMessage =
-      error?.response?.data?.data_header?.message || defaultErrorMessage;
+    const status = error?.response?.status;
+    const serverMessage = error?.response?.data?.data_header?.message;
+    let errorMessage;
 
-    if (error?.response?.status === 401) {
+    if (!error.response) {
+      // Tidak ada jawaban dari server = benar-benar jaringan/internet.
+      errorMessage = 'Sedang Offline / Internet Putus';
+    } else if (status === 401) {
       errorMessage = 'Unauthorized';
       store.dispatch(onLogout());
-    }
-
-    if (error?.response?.status === 404) {
-      errorMessage = error?.response?.data?.data_header?.message || 'Not Found';
-    }
-
-    if (error?.response?.status === 500) {
-      // errorMessage = 'Internal Server Error';
-      errorMessage = 'Sedang Offline / Internet Putus';
-    }
-
-    if (error?.response?.status === 508) {
+    } else if (status === 404) {
+      errorMessage = serverMessage || 'Data tidak ditemukan.';
+    } else if (status === 508) {
       errorMessage = 'Time Out';
+    } else if (status >= 500) {
+      // Error dari server, bukan internet: tampilkan alasannya bila ada.
+      errorMessage =
+        serverMessage ||
+        'Terjadi kesalahan di server. Coba lagi atau hubungi admin.';
+    } else {
+      errorMessage = serverMessage || 'Permintaan gagal. Coba lagi.';
     }
 
     if (errorMessage) {
