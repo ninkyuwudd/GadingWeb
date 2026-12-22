@@ -190,8 +190,8 @@ const CustomerView = () => {
             </Col>
           </Row>
           <p className="customer-detail__hint">
-            Ringkasan dan riwayat mengikuti hak akses cabang. Mesin tanpa work
-            order yang dapat diakses hanya ditampilkan kepada HO.
+            Semua mesin pelanggan ini ditampilkan. Riwayat service mengikuti hak
+            akses cabang Anda.
           </p>
 
           <Row gutter={[16, 16]}>
