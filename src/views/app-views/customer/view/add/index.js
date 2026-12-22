@@ -125,13 +125,17 @@ const AddCustomer = () => {
                 name={'address_province_id'}
               >
                 <SelectProvince
-                  onChange={() =>
+                  onChange={(_, opt) => {
+                    form.setFieldValue('address_province', opt?.label);
                     form.resetFields([
                       'address_city_id',
                       'address_district_id',
                       'address_village_id',
-                    ])
-                  }
+                      'address_city',
+                      'address_district',
+                      'address_village',
+                    ]);
+                  }}
                 />
               </Form.Item>
             </Col>
@@ -142,12 +146,15 @@ const AddCustomer = () => {
                 rules={FORM_RULES.REQUIRED}
               >
                 <SelectRegency
-                  onChange={() =>
+                  onChange={(_, opt) => {
+                    form.setFieldValue('address_city', opt?.label);
                     form.resetFields([
                       'address_district_id',
                       'address_village_id',
-                    ])
-                  }
+                      'address_district',
+                      'address_village',
+                    ]);
+                  }}
                   provinceCode={address_province_id}
                 />
               </Form.Item>
@@ -159,8 +166,11 @@ const AddCustomer = () => {
                 name={'address_district_id'}
               >
                 <SelectDistrict
+                  onChange={(_, opt) => {
+                    form.setFieldValue('address_district', opt?.label);
+                    form.resetFields(['address_village_id', 'address_village']);
+                  }}
                   regencyCode={address_city_id}
-                  onChange={() => form.resetFields(['address_village_id'])}
                 />
               </Form.Item>
             </Col>
@@ -172,10 +182,10 @@ const AddCustomer = () => {
               >
                 <SelectVillage
                   onChange={(_, opt) =>
-                    form.setFieldValue(
-                      'address_postal_code',
-                      opt?.data?.postalCode
-                    )
+                    form.setFieldsValue({
+                      address_village: opt?.label,
+                      address_postal_code: opt?.data?.postalCode,
+                    })
                   }
                   districtCode={address_district_id}
                 />
