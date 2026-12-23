@@ -99,3 +99,37 @@ export const regenerateActivation = (id) =>
 
 export const getMachineLabels = (params) =>
   service.get('/api/v1/admin/machine-labels', { params });
+
+// Edit an existing customer's profile (name, company, contact, branch, address).
+// Machines are managed by their own endpoints below, so this does not touch them.
+export const useUpdateCustomer = ({ onError, onSuccess } = {}) =>
+  useMutation({
+    onError,
+    onSuccess,
+    mutationKey: ['update-customer'],
+    mutationFn: ({ id, body }) =>
+      service.put(`/api/v1/admin/customer/${id}`, body),
+  });
+
+// Add / edit / remove a machine from the customer detail page. Removing is a
+// soft delete on the backend so service history keeps working.
+export const useAddCustomerMachine = ({ onError, onSuccess } = {}) =>
+  useMutation({
+    onError,
+    onSuccess,
+    mutationKey: ['add-customer-machine'],
+    mutationFn: ({ id, body }) =>
+      service.post(`/api/v1/admin/customer/${id}/machine`, body),
+  });
+
+export const useEditCustomerMachine = ({ onError, onSuccess } = {}) =>
+  useMutation({
+    onError,
+    onSuccess,
+    mutationKey: ['edit-customer-machine'],
+    mutationFn: ({ id, body, machine_id }) =>
+      service.put(`/api/v1/admin/customer/${id}/machine/${machine_id}`, body),
+  });
+
+export const deleteCustomerMachine = (id, machineId) =>
+  service.delete(`/api/v1/admin/customer/${id}/machine/${machineId}`);

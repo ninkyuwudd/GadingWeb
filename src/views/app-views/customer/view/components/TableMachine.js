@@ -1,14 +1,22 @@
 import React from 'react';
 
 import dayjs from 'dayjs';
-import { Table, Space, Button } from 'antd';
+import { EditOutlined } from '@ant-design/icons';
+import { Table, Space, Button, Tooltip } from 'antd';
+import { deleteCustomerMachine } from 'services/api/user';
+import DeleteAction from 'components/shared-components/DeleteAction';
 
 import PrintMachineLabelsButton from './MachineLabels';
 
 const TableMachine = ({
   page,
+  onEdit,
+  canEdit,
   machines,
   onSelect,
+  canDelete,
+  onChanged,
+  customerId,
   selectedIds,
   onPageChange,
   selectedMachineId,
@@ -26,10 +34,27 @@ const TableMachine = ({
           <PrintMachineLabelsButton size="small" machineIds={[row.id]}>
             Cetak Label
           </PrintMachineLabelsButton>
+          {canEdit && (
+            <Tooltip title="Edit mesin">
+              <Button
+                type="link"
+                aria-label="Edit mesin"
+                icon={<EditOutlined />}
+                onClick={() => onEdit(row)}
+              />
+            </Tooltip>
+          )}
+          {canDelete && (
+            <DeleteAction
+              label="mesin"
+              onDeleted={onChanged}
+              name={row.master_machine?.name || row.name || 'Mesin'}
+              onDelete={() => deleteCustomerMachine(customerId, row.id)}
+            />
+          )}
         </Space>
       ),
     },
-    { dataIndex: 'id', title: 'ID MESIN' },
     { title: 'KODE', dataIndex: ['master_machine', 'code'] },
     {
       title: 'NAMA',

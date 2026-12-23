@@ -4,11 +4,14 @@ import React, { useRef, useState } from 'react';
 import i18n from 'lang';
 import dayjs from 'dayjs';
 import { APP_PREFIX_PATH } from 'configs/AppConfig';
+import { useMenuActions } from 'utils/hooks/useMenuActions';
 import { Col, Row, Card, Alert, Space, Button, message } from 'antd';
 import LayoutContainer from 'components/shared-components/LayoutContainer';
 import { useCustomerOverview, exportCustomerProfile } from 'services/api/user';
 import {
+  EditOutlined,
   ToolOutlined,
+  PlusOutlined,
   UserOutlined,
   HistoryOutlined,
   CalendarOutlined,
@@ -20,6 +23,8 @@ import {
 
 import TableMachine from './components/TableMachine';
 import ActivationCard from './components/ActivationCard';
+import EditProfileModal from './components/EditProfileModal';
+import MachineFormModal from './components/MachineFormModal';
 import TableRepairHistory from './components/TableRepairHistory';
 import PrintMachineLabelsButton from './components/MachineLabels';
 
@@ -63,10 +68,19 @@ const CustomerView = () => {
   const [selectedMachine, setSelectedMachine] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [exporting, setExporting] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [machineModal, setMachineModal] = useState({
+    open: false,
+    machine: null,
+  });
+  const actions = useMenuActions('customer');
+  const canEdit = actions.includes('EDIT');
+  const canDelete = actions.includes('DELETE');
   const historyRef = useRef(null);
   const {
     error,
     isError,
+    refetch,
     isFetching,
     data: customerDetail,
   } = useCustomerOverview(id, page);
@@ -137,13 +151,24 @@ const CustomerView = () => {
                   </p>
                 </div>
               </div>
-              <Button
-                loading={exporting}
-                onClick={downloadProfile}
-                icon={<DownloadOutlined />}
-              >
-                Export Profil Excel
-              </Button>
+              <Space wrap>
+                {canEdit && (
+                  <Button
+                    type="primary"
+                    icon={<EditOutlined />}
+                    onClick={() => setProfileOpen(true)}
+                  >
+                    Edit Profil
+                  </Button>
+                )}
+                <Button
+                  loading={exporting}
+                  onClick={downloadProfile}
+                  icon={<DownloadOutlined />}
+                >
+                  Export Profil Excel
+                </Button>
+              </Space>
             </div>
           </Card>
 
@@ -248,6 +273,17 @@ const CustomerView = () => {
           <Section
             extra={
               <Space wrap>
+                {canEdit && (
+                  <Button
+                    onClick={() =>
+                      setMachineModal({ open: true, machine: null })
+                    }
+                    type="primary"
+                    icon={<PlusOutlined />}
+                  >
+                    Tambah Mesin
+                  </Button>
+                )}
                 <PrintMachineLabelsButton
                   machineIds={selectedIds}
                   disabled={!selectedIds.length}
@@ -266,12 +302,17 @@ const CustomerView = () => {
           >
             <TableMachine
               page={page}
+              customerId={id}
+              canEdit={canEdit}
               machines={machines}
+              onChanged={refetch}
+              canDelete={canDelete}
               onPageChange={setPage}
               onSelect={selectMachine}
               selectedIds={selectedIds}
               onSelectionChange={setSelectedIds}
               selectedMachineId={selectedMachine?.id}
+              onEdit={(machine) => setMachineModal({ machine, open: true })}
             />
           </Section>
 
@@ -315,6 +356,20 @@ const CustomerView = () => {
           </div>
         </div>
       )}
+
+      <EditProfileModal
+        open={profileOpen}
+        customer={customer}
+        onUpdated={refetch}
+        onClose={() => setProfileOpen(false)}
+      />
+      <MachineFormModal
+        customerId={id}
+        onSaved={refetch}
+        open={machineModal.open}
+        machine={machineModal.machine}
+        onClose={() => setMachineModal({ open: false, machine: null })}
+      />
     </LayoutContainer>
   );
 };
