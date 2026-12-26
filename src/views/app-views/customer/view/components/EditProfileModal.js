@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useMemo, useEffect } from 'react';
 
+import _ from 'lodash';
 import { message } from 'antd';
 import { Modal, Input } from 'antd';
 import { Col, Row, Form } from 'antd';
@@ -10,17 +11,72 @@ import SelectVillage from 'components/shared-components/Select/Region/SelectVill
 import SelectRegency from 'components/shared-components/Select/Region/SelectRegency';
 import SelectProvince from 'components/shared-components/Select/Region/SelectProvince';
 import SelectDistrict from 'components/shared-components/Select/Region/SelectDistrict';
+import {
+  useGetVillage,
+  useGetRegency,
+  useGetProvince,
+  useGetDistrict,
+} from 'services/api/master-data/region';
 
 // Region ids are stored as integers on the profile but the Select options use
 // string codes, so coerce before prefilling or the value won't match an option.
 const asCode = (value) =>
-  value === null || value === undefined || value === '' ? undefined : String(value);
+  value === null || value === undefined || value === ''
+    ? undefined
+    : String(value);
 
 const EditProfileModal = ({ open, onClose, customer, onUpdated }) => {
   const [form] = Form.useForm();
   const provinceId = Form.useWatch('address_province_id', form);
   const cityId = Form.useWatch('address_city_id', form);
   const districtId = Form.useWatch('address_district_id', form);
+
+  // Same queries (and params) the region Selects use, so react-query serves
+  // them from cache. We read the lists only to resolve a code back to its name,
+  // so the name columns are saved even when the admin leaves the dropdowns as is.
+  const regionParams = { page: 1, limit: 999999999 };
+  const { data: provinceData } = useGetProvince({ params: regionParams });
+  const { data: regencyData } = useGetRegency({
+    enabled: !!provinceId,
+    params: { ...regionParams, provinceCode: provinceId },
+  });
+  const { data: districtData } = useGetDistrict({
+    enabled: !!cityId,
+    params: { ...regionParams, regencyCode: cityId },
+  });
+  const { data: villageData } = useGetVillage({
+    enabled: !!districtId,
+    params: { ...regionParams, districtCode: districtId },
+  });
+
+  const provinceMap = useMemo(() => {
+    const out = {};
+    _.forEach(provinceData?.data_body?.provinces_paginated?.data, (item) => {
+      out[item.code] = item.province;
+    });
+    return out;
+  }, [provinceData]);
+  const regencyMap = useMemo(() => {
+    const out = {};
+    _.forEach(regencyData?.data_body?.regencies_paginated?.data, (item) => {
+      out[item.code] = `${item.type} ${item.regency}`;
+    });
+    return out;
+  }, [regencyData]);
+  const districtMap = useMemo(() => {
+    const out = {};
+    _.forEach(districtData?.data_body?.districts_paginated?.data, (item) => {
+      out[item.code] = item.district;
+    });
+    return out;
+  }, [districtData]);
+  const villageMap = useMemo(() => {
+    const out = {};
+    _.forEach(villageData?.data_body?.villages_paginated?.data, (item) => {
+      out[item.code] = item.village;
+    });
+    return out;
+  }, [villageData]);
 
   const { isPending, mutate: updateCustomer } = useUpdateCustomer({
     onSuccess: () => {
@@ -54,22 +110,37 @@ const EditProfileModal = ({ open, onClose, customer, onUpdated }) => {
 
   const onSubmit = (values) => {
     if (!customer?.id) return;
+    // Resolve the location names from the selected ids (the loaded lists),
+    // falling back to whatever name is already on the form.
+    const nameOf = (map, code, fallback) => map[code] || fallback || null;
     const body = {
       email: values.email,
       full_name: values.full_name,
       branch_id: values.branch_id,
       company_name: values.company_name,
-      address_city: values.address_city,
       mobile_number: values.mobile_number,
       address_detail: values.address_detail,
-      address_village: values.address_village,
       address_city_id: values.address_city_id,
-      address_province: values.address_province,
-      address_district: values.address_district,
       address_village_id: values.address_village_id,
       address_postal_code: values.address_postal_code,
       address_province_id: values.address_province_id,
       address_district_id: values.address_district_id,
+      address_city: nameOf(regencyMap, values.address_city_id, values.address_city),
+      address_village: nameOf(
+        villageMap,
+        values.address_village_id,
+        values.address_village
+      ),
+      address_province: nameOf(
+        provinceMap,
+        values.address_province_id,
+        values.address_province
+      ),
+      address_district: nameOf(
+        districtMap,
+        values.address_district_id,
+        values.address_district
+      ),
     };
     updateCustomer({ id: customer.id, body });
   };
@@ -119,9 +190,15 @@ const EditProfileModal = ({ open, onClose, customer, onUpdated }) => {
           </Col>
           <Col xs={24} sm={12}>
             <Form.Item
+              rules={[
+                ...FORM_RULES.REQUIRED,
+                {
+                  pattern: /^(\+62|62|0)8[1-9][0-9]{5,11}$/,
+                  message: 'Nomor WhatsApp tidak valid (contoh: 0812xxxxxxxx)',
+                },
+              ]}
               name="mobile_number"
               label="Nomor WhatsApp"
-              rules={FORM_RULES.REQUIRED}
             >
               <Input placeholder="Masukan nomor WhatsApp" />
             </Form.Item>
@@ -146,7 +223,7 @@ const EditProfileModal = ({ open, onClose, customer, onUpdated }) => {
               rules={FORM_RULES.REQUIRED}
             >
               <SelectProvince
-                onChange={(_, opt) => {
+                onChange={(_value, opt) => {
                   form.setFieldValue('address_province', opt?.label);
                   form.resetFields([
                     'address_city_id',
@@ -167,7 +244,7 @@ const EditProfileModal = ({ open, onClose, customer, onUpdated }) => {
               rules={FORM_RULES.REQUIRED}
             >
               <SelectRegency
-                onChange={(_, opt) => {
+                onChange={(_value, opt) => {
                   form.setFieldValue('address_city', opt?.label);
                   form.resetFields([
                     'address_district_id',
@@ -187,7 +264,7 @@ const EditProfileModal = ({ open, onClose, customer, onUpdated }) => {
               rules={FORM_RULES.REQUIRED}
             >
               <SelectDistrict
-                onChange={(_, opt) => {
+                onChange={(_value, opt) => {
                   form.setFieldValue('address_district', opt?.label);
                   form.resetFields(['address_village_id', 'address_village']);
                 }}
@@ -202,7 +279,7 @@ const EditProfileModal = ({ open, onClose, customer, onUpdated }) => {
               rules={FORM_RULES.REQUIRED}
             >
               <SelectVillage
-                onChange={(_, opt) =>
+                onChange={(_value, opt) =>
                   form.setFieldsValue({
                     address_village: opt?.label,
                     address_postal_code: opt?.data?.postalCode,
